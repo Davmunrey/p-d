@@ -151,9 +151,10 @@ registros lo taparan con asteriscos justo cuando hace falta leerlo.
 Lo usan la copia de seguridad y, de repuesto, las migraciones y el toque que
 mantiene viva la base. Va en _Secrets_.
 
-El toque va primero por la API de gestión, con `SUPABASE_ACCESS_TOKEN` y
-`SUPABASE_PROJECT_REF`, que es HTTPS y se alcanza desde cualquier runner: por
-`DATABASE_URL` falló las 43 veces que se ejecutó.
+El toque pide primero el calendario público del Save the Date, que se compone
+leyendo la base en cada petición y no necesita ninguna clave: por
+`DATABASE_URL` falló las 43 veces que se ejecutó, y el token de la API de
+gestión caduca. El dominio es la variable `SITIO`; sin ella, el de producción.
 
 **Tiene que ser la del agrupador, no la directa, y aquí no vale la misma que
 Vercel.** Son tres cadenas distintas para tres sitios distintos:

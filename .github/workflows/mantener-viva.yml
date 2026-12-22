@@ -10,12 +10,13 @@
 # saltárselos— dejaría pasar la semana. Con tres, tienen que fallar dos
 # seguidos para que haya problema.
 #
-# POR LA API DE GESTIÓN, Y POR POSTGRES SÓLO SI NO SE PUEDE. Con `DATABASE_URL`
+# PREGUNTÁNDOLE A LA WEB, Y POR POSTGRES SÓLO SI NO CONTESTA. Con `DATABASE_URL`
 # este flujo no había funcionado NUNCA: 43 ejecuciones, 43 fallos. Ese secreto
 # lleva la conexión directa, que sólo tiene IPv6, y un runner de GitHub sólo
-# tiene IPv4. La API de gestión va por HTTPS y usa el mismo token que ya aplica
-# las migraciones, así que no pide configurar nada nuevo. El guion sigue de
-# repuesto: el día que el token caduque, dirá qué falta.
+# tiene IPv4. Y con la API de gestión el token caduca: dio 401 el día que se
+# probó. El calendario del Save the Date es público, no se cachea y se compone
+# leyendo la fecha de la base en cada petición: pedirlo es leer una fila, sin
+# ninguna clave que caduque. El guion sigue de repuesto y dice qué falla.
 name: Mantener viva la base
 
 on:
@@ -47,24 +48,15 @@ jobs:
 
       - name: Leer una fila
         env:
-          TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          PROYECTO: ${{ vars.SUPABASE_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        # UNA LECTURA DE UNA TABLA NUESTRA, no `select 1`: ver el guion. Y se
-        # mira lo que devuelve, que un 200 con una lista vacía no es una fila.
+          SITIO: ${{ vars.SITIO || 'https://www.davidypaloma.com' }}
+        # SE MIRA QUE VENGA LA FECHA, no el 200: es lo que sólo sale de la base.
         run: |
-          if [ -n "$TOKEN" ] && [ -n "$PROYECTO" ]; then
-            respuesta=$(curl -sS --max-time 30 -w '\n%{http_code}' \
-              -X POST "https://api.supabase.com/v1/projects/$PROYECTO/database/query" \
-              -H "Authorization: Bearer $TOKEN" \
-              -H "Content-Type: application/json" \
-              -d '{"query":"select 1 as vive from public.configuracion_boda limit 1"}') || respuesta=""
-            if [ "$(jq -r '.[0].vive // empty' <<<"$(head -n -1 <<<"$respuesta")" 2>/dev/null)" = "1" ]; then
-              echo "La base está despierta."
-              exit 0
-            fi
-            echo "::warning::La API de Supabase no ha leído la fila (código $(tail -n 1 <<<"$respuesta")). Se prueba por Postgres."
+          if curl -fsS --max-time 60 --retry 3 --retry-delay 20 "$SITIO/reserva-la-fecha/evento.ics" | grep "^DTSTART:"; then
+            echo "La base está despierta."
+            exit 0
           fi
+          echo "::warning::La web no ha dado la fecha de la boda. Se prueba por Postgres."
           node scripts/mantener-viva-la-base.mjs
 
       # QUE EL FALLO LLEGUE AL BOARD. Cuarenta ejecuciones rojas seguidas en
