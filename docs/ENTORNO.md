@@ -148,8 +148,12 @@ registros lo taparan con asteriscos justo cuando hace falta leerlo.
 
 ### Y un cuarto para los flujos programados: `DATABASE_URL`
 
-Lo usan el toque que mantiene viva la base, la copia de seguridad y el camino
-de repuesto de las migraciones. Va en _Secrets_.
+Lo usan la copia de seguridad y, de repuesto, las migraciones y el toque que
+mantiene viva la base. Va en _Secrets_.
+
+El toque va primero por la API de gestión, con `SUPABASE_ACCESS_TOKEN` y
+`SUPABASE_PROJECT_REF`, que es HTTPS y se alcanza desde cualquier runner: por
+`DATABASE_URL` falló las 43 veces que se ejecutó.
 
 **Tiene que ser la del agrupador, no la directa, y aquí no vale la misma que
 Vercel.** Son tres cadenas distintas para tres sitios distintos:

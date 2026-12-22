@@ -909,4 +909,48 @@ test.describe("Las listas de contenido de la web", () => {
       await encenderSeccion("dresscode", true);
     }
   });
+
+  /**
+   * DOS HORAS PARA LA MISMA CEREMONIA. La de Ajustes sale en la portada; la del
+   * programa es texto libre. Si no casan se avisa al escribirlo, que es cuando
+   * se puede arreglar, y si casan no se dice nada.
+   */
+  test("el programa avisa si nada empieza a la hora de Ajustes, y calla si casa", async ({
+    page,
+  }) => {
+    const aviso = page.getByText(
+      copy.panel.contenido.listas.programa.horaDistinta.split("{hora}")[1],
+    );
+    const antes = await conBase(
+      (sql) => sql<{ id: string; hora: string }[]>`select id, hora from public.hitos_programa`,
+    );
+    const [{ hora }] = await conBase(
+      (sql) => sql<{ hora: string }[]>`
+        select to_char(fecha_hora_ceremonia at time zone zona_horaria, 'HH24:MI') as hora
+          from public.configuracion_boda
+      `,
+    );
+    await entrar(page);
+    try {
+      await conBase((sql) => sql`update public.hitos_programa set hora = 'de madrugada'`);
+      await page.goto("/panel/contenido/programa");
+      await expect(aviso).toBeVisible();
+
+      await conBase(
+        (sql) => sql`
+          update public.hitos_programa set hora = ${`sobre las ${hora}`}
+           where id = (select id from public.hitos_programa where publicado order by orden limit 1)
+        `,
+      );
+      await page.reload();
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(aviso).toHaveCount(0);
+    } finally {
+      await conBase(async (sql) => {
+        for (const fila of antes) {
+          await sql`update public.hitos_programa set hora = ${fila.hora} where id = ${fila.id}`;
+        }
+      });
+    }
+  });
 });

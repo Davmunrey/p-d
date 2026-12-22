@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { Desplegable } from "@/components/panel/desplegable";
 import { AvisoPanel } from "@/components/panel/aviso-panel";
 import { BotonEnvio } from "@/components/ui/boton-envio";
 import { CampoTexto, CampoTextoLargo } from "@/components/ui/campo";
@@ -232,6 +233,9 @@ export default async function PaginaAjustes({
     disabled: soloLectura,
   });
 
+  /** Lo plegado se abre solo si ahí dentro hay algo que corregir. */
+  const conErrorEn = (...campos: CampoAjustes[]) => campos.some((campo) => errorDe(campo));
+
   return (
     <div className="grid max-w-estrecho gap-elemento">
       <div>
@@ -386,40 +390,66 @@ export default async function PaginaAjustes({
               maxLength={LARGOS_DE_CAMPO["configuracion_boda.ciudad_ceremonia"]}
             />
           </Ancla>
-          <Coordenadas
-            latitud={comun("latitud_ceremonia", comoTexto(data.latitud_ceremonia))}
-            longitud={comun("longitud_ceremonia", comoTexto(data.longitud_ceremonia))}
-          />
+          {/*
+            LAS COORDENADAS SE PONEN UNA VEZ: plegadas, con su nombre de verdad.
+            Abiertas, «Latitud» y «Longitud» en medio de la pantalla parecían
+            algo que había que entender para cambiar la hora.
+          */}
+          <Desplegable
+            titulo={t("panel.ajustes.puntoEnElMapa")}
+            abierto={conErrorEn("latitud_ceremonia", "longitud_ceremonia")}
+          >
+            <Coordenadas
+              latitud={comun("latitud_ceremonia", comoTexto(data.latitud_ceremonia))}
+              longitud={comun("longitud_ceremonia", comoTexto(data.longitud_ceremonia))}
+            />
+          </Desplegable>
         </Grupo>
 
-        <Grupo titulo={t("panel.ajustes.grupoBanquete")}>
-          <Ancla campo="fecha_hora_banquete">
-            <CampoTexto
-              {...comun("fecha_hora_banquete", enLocal(data.fecha_hora_banquete))}
-              type="datetime-local"
-              etiqueta={t("panel.ajustes.fechaBanquete")}
-              ayuda={t("panel.ajustes.fechaBanqueteAyuda")}
+        {/*
+          EL BANQUETE, PLEGADO: casi siempre es en el mismo sitio, y entonces lo
+          único suyo es la hora. Eran cinco campos repitiendo los de arriba.
+        */}
+        <Desplegable
+          titulo={t("panel.ajustes.banquetePlegado")}
+          abierto={conErrorEn(
+            "fecha_hora_banquete",
+            "lugar_banquete",
+            "direccion_banquete",
+            "latitud_banquete",
+            "longitud_banquete",
+          )}
+          enmarcado
+        >
+          <div className="grid gap-elemento">
+            <Ancla campo="fecha_hora_banquete">
+              <CampoTexto
+                {...comun("fecha_hora_banquete", enLocal(data.fecha_hora_banquete))}
+                type="datetime-local"
+                etiqueta={t("panel.ajustes.fechaBanquete")}
+                ayuda={t("panel.ajustes.fechaBanqueteAyuda")}
+              />
+            </Ancla>
+            <Ancla campo="lugar_banquete">
+              <CampoTexto
+                {...comun("lugar_banquete", data.lugar_banquete ?? "")}
+                etiqueta={t("panel.ajustes.lugarBanquete")}
+                maxLength={LARGOS_DE_CAMPO["configuracion_boda.lugar_banquete"]}
+              />
+            </Ancla>
+            <Ancla campo="direccion_banquete">
+              <CampoTexto
+                {...comun("direccion_banquete", data.direccion_banquete ?? "")}
+                etiqueta={t("panel.ajustes.direccionBanquete")}
+                maxLength={LARGOS_DE_CAMPO["configuracion_boda.direccion_banquete"]}
+              />
+            </Ancla>
+            <Coordenadas
+              latitud={comun("latitud_banquete", comoTexto(data.latitud_banquete))}
+              longitud={comun("longitud_banquete", comoTexto(data.longitud_banquete))}
             />
-          </Ancla>
-          <Ancla campo="lugar_banquete">
-            <CampoTexto
-              {...comun("lugar_banquete", data.lugar_banquete ?? "")}
-              etiqueta={t("panel.ajustes.lugarBanquete")}
-              maxLength={LARGOS_DE_CAMPO["configuracion_boda.lugar_banquete"]}
-            />
-          </Ancla>
-          <Ancla campo="direccion_banquete">
-            <CampoTexto
-              {...comun("direccion_banquete", data.direccion_banquete ?? "")}
-              etiqueta={t("panel.ajustes.direccionBanquete")}
-              maxLength={LARGOS_DE_CAMPO["configuracion_boda.direccion_banquete"]}
-            />
-          </Ancla>
-          <Coordenadas
-            latitud={comun("latitud_banquete", comoTexto(data.latitud_banquete))}
-            longitud={comun("longitud_banquete", comoTexto(data.longitud_banquete))}
-          />
-        </Grupo>
+          </div>
+        </Desplegable>
 
         {/*
           LA PREBODA ES UN SITIO, NO UN HORARIO: la web dice «Preboda en …» bajo

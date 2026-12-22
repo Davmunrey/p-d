@@ -25,8 +25,9 @@ import {
   type FilaDeContenido,
   type FotoElegible,
 } from "@/lib/bbdd/contenido";
+import { obtenerConfiguracion } from "@/lib/bbdd/landing";
 import { t } from "@/lib/copy";
-import { diaDeCalendario, fechaLarga } from "@/lib/fechas";
+import { diaDeCalendario, fechaLarga, horaDeLaBoda } from "@/lib/fechas";
 import { accesoActual } from "@/lib/sesion";
 
 import { alternarVisible } from "../acciones";
@@ -141,7 +142,7 @@ export default async function PaginaLista({ params, searchParams }: Parametros) 
   */
   const conFoto = lista.campos.filter((campo) => campo.clase === "foto");
 
-  const [filas, visible, fotosPorCampo] = await Promise.all([
+  const [filas, visible, fotosPorCampo, configuracion] = await Promise.all([
     // Aquí `null` se pinta como vacío: la pantalla enseña, no decide. Quien no
     // puede dar nada por hecho a ciegas son las acciones, y ésas ya se niegan.
     obtenerFilasDeLista(clave, variante).then((lista) => lista ?? []),
@@ -149,7 +150,20 @@ export default async function PaginaLista({ params, searchParams }: Parametros) 
     Promise.all(conFoto.map((campo) => obtenerFotosDeSeccion(campo.seccion))).then((listas) =>
       Object.fromEntries(conFoto.map((campo, indice) => [campo.columna, listas[indice]])),
     ),
+    // Sin poder leerla no hay con qué comparar: el aviso no sale, y lo demás sí.
+    clave === "programa" ? obtenerConfiguracion().catch(() => null) : null,
   ]);
+
+  /*
+    LA HORA DE LA CEREMONIA SE ESCRIBE EN DOS SITIOS: en Ajustes, de donde salen
+    la portada, la cuenta atrás y el calendario, y aquí, que es texto libre. En
+    la web publicada llegó a poner «Ceremonia, 13:00» con la portada a las
+    18:00. Si ningún punto publicado lleva la hora de Ajustes, se dice.
+  */
+  const horaDeAjustes = configuracion ? horaDeLaBoda(configuracion.fechaCeremonia) : null;
+  const horaSinPonerse = (hora: string) =>
+    filas.some((fila) => fila.publicado) &&
+    !filas.some((fila) => fila.publicado && (fila.valores.hora ?? "").includes(hora));
 
   // La base de las imágenes del almacén. Sin ella no hay miniaturas, y el
   // selector sigue funcionando: se elige por el texto alternativo.
@@ -202,6 +216,15 @@ export default async function PaginaLista({ params, searchParams }: Parametros) 
           nombreSeccion={nombreSeccion}
           puedeEditar={puedeEditar}
         />
+      ) : null}
+
+      {horaDeAjustes && horaSinPonerse(horaDeAjustes) ? (
+        <p
+          role="status"
+          className="rounded-campo bg-aviso-fondo p-interno text-pequeno text-aviso-tinta"
+        >
+          {t("panel.contenido.listas.programa.horaDistinta", { hora: horaDeAjustes })}
+        </p>
       ) : null}
 
       {/*

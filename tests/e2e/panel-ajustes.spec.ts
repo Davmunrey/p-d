@@ -245,6 +245,8 @@ test.describe("Ajustes de la boda", () => {
 
   test("unas coordenadas a medias se rechazan", async ({ page }) => {
     // La base exige las dos o ninguna: media coordenada no señala ningún sitio.
+    // Las coordenadas van plegadas: se ponen una vez.
+    await page.getByText(copy.panel.ajustes.puntoEnElMapa).click();
     await page.getByLabel(copy.panel.ajustes.latitud).first().fill("42,5987");
     await page.getByLabel(copy.panel.ajustes.longitud).first().fill("");
     await page.getByRole("button", { name: copy.panel.ajustes.guardar }).click();

@@ -575,7 +575,7 @@
     },
     "ajustes": {
       "titulo": "Ajustes de la boda",
-      "descripcion": "De aquí salen los nombres de la portada, la cuenta atrás, el mapa, el evento del calendario y la vista previa al compartir. Es lo primero que conviene rellenar.",
+      "descripcion": "Lo que está aquí sale en la portada, el mapa, el calendario y la vista previa al compartir.",
       "grupoWeb": "La web",
       "webCerrada": "La web está cerrada: quien entra ve «Próximamente», con vuestros nombres y la fecha, y nada más. Vosotros la veis entera mientras tengáis la sesión abierta.",
       "webAbierta": "La web está abierta: la ve todo el que entra.",
@@ -587,7 +587,6 @@
       "vistaPreviaAbrir": "Abrirla en Ajustes",
       "grupoPareja": "La pareja",
       "grupoCeremonia": "Ceremonia",
-      "grupoBanquete": "Banquete",
       "grupoPreboda": "Preboda",
       "grupoPrograma": "El programa",
       "grupoContacto": "Contacto y confirmaciones",
@@ -647,7 +646,9 @@
       "errorIban": "Ese IBAN no cuadra: o falta una cifra, o alguna está cambiada. Copiadlo otra vez del banco, con espacios o sin ellos.",
       "errorSoloPropietario": "La cuenta bancaria sólo la puede cambiar un propietario.",
       "regalosSoloPropietario": "La cuenta bancaria sólo la cambia un propietario. Podéis verla, no tocarla.",
-      "regalosSoloEditores": "La cuenta para los regalos sólo la ven los propietarios y los editores."
+      "regalosSoloEditores": "La cuenta para los regalos sólo la ven los propietarios y los editores.",
+      "puntoEnElMapa": "Punto exacto en el mapa",
+      "banquetePlegado": "Banquete: su hora, y su sitio si es otro"
     },
     "invitados": {
       "titulo": "Invitados",
@@ -1636,7 +1637,8 @@
           "horaAyuda": "Como se lea mejor: «14:00», «sobre las 19:30», «de madrugada».",
           "titulo_": "Qué pasa",
           "descripcion_": "Detalle",
-          "descripcionAyuda": "Opcional. Una o dos frases debajo del título."
+          "descripcionAyuda": "Opcional. Una o dos frases debajo del título.",
+          "horaDistinta": "En Ajustes, la ceremonia es a las {hora}, y aquí nada publicado empieza a esa hora. Repasadlo antes de enseñarlo: un invitado vería dos horas distintas."
         },
         "transporte": {
           "titulo": "Cómo llegar",
