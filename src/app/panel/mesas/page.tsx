@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { BotonEnvio } from "@/components/ui/boton-envio";
+import { CampoTexto } from "@/components/ui/campo";
+import { EnlaceSuave } from "@/components/ui/enlace-suave";
 import { Cuerpo, Titulo2 } from "@/components/ui/tipografia";
-import { RUTA_ACCESO } from "@/config/constants";
+import { RUTA_ACCESO, RUTA_MESAS } from "@/config/constants";
 import {
   agruparAlergias,
   agruparPorGrupo,
@@ -15,6 +18,7 @@ import {
 } from "@/lib/bbdd/mesas";
 import { t } from "@/lib/copy";
 import { accesoActual } from "@/lib/sesion";
+import { normalizar } from "@/lib/texto";
 
 import { ANCLA_SIN_MESA, ANCLA_SIN_RESPUESTA } from "./estado";
 import {
@@ -22,6 +26,7 @@ import {
   avisoDeLaAccion,
   SinMesasTodavia,
   SinSentar,
+  soloTexto,
   type Parametros,
 } from "./piezas";
 
@@ -56,7 +61,20 @@ export default async function PaginaPorSentar({ searchParams }: Parametros) {
   const puedeEditar = acceso.rol !== "lector";
   const sentadosPorMesa = agruparPorMesa(comensales);
 
-  const sinMesa = comensales.filter((persona) => !persona.mesaId);
+  /*
+    SE BUSCA A QUIEN SE VA A SENTAR, por la invitación o por la persona y sin
+    acentos, como en la lista de invitados. Con cincuenta familias, bajar hasta
+    la suya era lo que más se tardaba.
+  */
+  const busqueda = soloTexto(consulta.buscar);
+  const aguja = normalizar(busqueda);
+  const sinMesa = comensales.filter(
+    (persona) =>
+      !persona.mesaId &&
+      [persona.grupoNombre, persona.nombreCompleto].some((nombre) =>
+        normalizar(nombre).includes(aguja),
+      ),
+  );
   const confirmadosSinMesa = agruparPorGrupo(
     sinMesa.filter((persona) => persona.estado === ESTADO_CONFIRMADO),
   );
@@ -120,6 +138,24 @@ export default async function PaginaPorSentar({ searchParams }: Parametros) {
         </ul>
       </nav>
 
+      <form method="get" className="mt-interno max-w-texto print:hidden">
+        <div className="flex items-end gap-interno-compacto">
+          <CampoTexto
+            etiqueta={t("panel.mesas.buscar")}
+            className="min-w-0 flex-1"
+            name="buscar"
+            type="search"
+            defaultValue={busqueda}
+          />
+          <BotonEnvio jerarquia="secundario">{t("panel.invitados.buscar")}</BotonEnvio>
+        </div>
+        {busqueda ? (
+          <EnlaceSuave href={RUTA_MESAS} discreto>
+            {t("panel.mesas.verTodos")}
+          </EnlaceSuave>
+        ) : null}
+      </form>
+
       {aviso.arriba}
 
       <AlergiasSinMesa alergias={agruparAlergias(alergias).get(null) ?? []} />
@@ -130,7 +166,7 @@ export default async function PaginaPorSentar({ searchParams }: Parametros) {
         todos={comensales}
         titulo={t("panel.mesas.sinMesaTitulo")}
         ayuda={t("panel.mesas.sinMesaAyuda")}
-        vacio={t("panel.mesas.sinMesaVacio")}
+        vacio={busqueda ? t("panel.mesas.nadieAsi") : t("panel.mesas.sinMesaVacio")}
         grupos={confirmadosSinMesa}
         mesas={mesas}
         sentadosPorMesa={sentadosPorMesa}
@@ -149,7 +185,7 @@ export default async function PaginaPorSentar({ searchParams }: Parametros) {
         todos={comensales}
         titulo={t("panel.mesas.sinRespuestaTitulo")}
         ayuda={t("panel.mesas.sinRespuestaAyuda")}
-        vacio={t("panel.mesas.sinRespuestaVacio")}
+        vacio={busqueda ? t("panel.mesas.nadieAsi") : t("panel.mesas.sinRespuestaVacio")}
         grupos={sinRespuestaSinMesa}
         mesas={mesas}
         sentadosPorMesa={sentadosPorMesa}

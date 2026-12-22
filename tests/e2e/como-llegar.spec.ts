@@ -156,6 +156,35 @@ test.describe("Cómo llegar", () => {
   });
 
   /**
+   * EL PLANO LLEGA DE BORDE A BORDE. En escritorio el sitio va a la derecha de
+   * la tarjeta, y con las mismas teselas a cada lado el mapa se cortaba en seco
+   * antes de llegar al borde izquierdo: en un portátil, a sesenta píxeles.
+   */
+  test("en una pantalla ancha el mapa no se corta antes del borde", async ({ page }) => {
+    await fijarCoordenadas(original);
+    for (const ancho of [1440, 1920, 2560]) {
+      await page.setViewportSize({ width: ancho, height: 1080 });
+      await page.goto("/");
+      const cajas = await seccion(page)
+        .locator("[data-mapa-del-lugar] img")
+        .evaluateAll((teselas) =>
+          teselas.map((tesela) => {
+            const { left, right } = tesela.getBoundingClientRect();
+            return { left, right };
+          }),
+        );
+      expect(
+        Math.min(...cajas.map((c) => c.left)),
+        `a ${ancho} px, por la izquierda`,
+      ).toBeLessThanOrEqual(0);
+      expect(
+        Math.max(...cajas.map((c) => c.right)),
+        `a ${ancho} px, por la derecha`,
+      ).toBeGreaterThanOrEqual(ancho);
+    }
+  });
+
+  /**
    * CASO DE ERROR · cambiar las coordenadas en la base cambia el enlace.
    *
    * Es la comprobación que de verdad descarta el literal incrustado: un enlace

@@ -145,6 +145,24 @@ test.describe("Landing", () => {
     await expect(fecha).toHaveText(/^\d{2} · \d{2} · \d{4}$/);
   });
 
+  /**
+   * LA HORA SE LEE EN LA PORTADA, esté o no encendido el programa: es lo
+   * segundo que pregunta cualquiera. Y es la de Ajustes, en la hora de la boda.
+   */
+  test("la portada dice a qué hora es, en la hora de la boda", async ({ page }) => {
+    test.skip(!process.env.DATABASE_URL, "Hace falta DATABASE_URL para saber la hora.");
+    const sql = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false });
+    const [{ hora }] = await sql<{ hora: string }[]>`
+      select to_char(fecha_hora_ceremonia at time zone zona_horaria, 'HH24:MI') as hora
+        from public.configuracion_boda
+    `.finally(() => sql.end());
+
+    await page.goto("/");
+    const portada = page.locator("#portada");
+    await expect(portada.getByText(copy.portada.etiquetaHora, { exact: true })).toBeVisible();
+    await expect(portada.getByText(hora, { exact: true })).toBeVisible();
+  });
+
   test("la portada se parte en dos cuando hay foto publicada", async ({ page }) => {
     // El seed publica una foto de portada, así que aquí tiene que haber dos
     // columnas: el texto y la imagen. El cielo de noche va detrás, fuera de la

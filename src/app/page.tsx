@@ -71,6 +71,7 @@ import {
   fechaConDia,
   fechaEnPuntos,
   fechaLarga,
+  horaDeLaBoda,
   vispera,
 } from "@/lib/fechas";
 import { numeroEnLetra } from "@/lib/numeros";
@@ -697,6 +698,19 @@ function Portada({
                 <time dateTime={configuracion.fechaCeremonia.toISOString()}>
                   {fechaEnPuntos(configuracion.fechaCeremonia)}
                 </time>
+              </dd>
+            </div>
+            {/*
+              LA HORA, EN LA PORTADA: es lo segundo que pregunta cualquiera, y
+              sólo estaba en el programa. Con él apagado, la web no decía a qué
+              hora hay que estar.
+            */}
+            <div>
+              <dt className="text-etiqueta uppercase tracking-etiqueta text-tinta-suave">
+                {t("portada.etiquetaHora")}
+              </dt>
+              <dd className="mt-interno-compacto font-titulo peso-titulo-menor text-dato leading-titulo-corto text-tinta-marca tabular-nums">
+                {horaDeLaBoda(configuracion.fechaCeremonia)}
               </dd>
             </div>
             {lugar ? (

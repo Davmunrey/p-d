@@ -71,9 +71,9 @@ export function teselasAlrededor(latitud: number, longitud: number): Tesela[] {
   const teselasPorLado = 2 ** ZOOM_MAPA_FINAL;
 
   const teselas: Tesela[] = [];
-  const { columnas, filas } = TESELAS_ALREDEDOR;
+  const { izquierda, derecha, filas } = TESELAS_ALREDEDOR;
   for (let df = -filas; df <= filas; df += 1) {
-    for (let dc = -columnas; dc <= columnas; dc += 1) {
+    for (let dc = -izquierda; dc <= derecha; dc += 1) {
       const c = columna + dc;
       const f = fila + df;
       // Ni por encima del polo ni por debajo: ahí no hay mapa.

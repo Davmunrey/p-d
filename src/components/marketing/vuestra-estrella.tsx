@@ -7,9 +7,11 @@ const LIENZO = 100;
 /**
  * VUESTRA ESTRELLA: la que falta en el cielo, al final de la página.
  *
- * Mientras no se ha confirmado, es HUECA, en bronce, y late: una onda sale de
- * ella y se apaga al crecer, cada pocos segundos (`latido-estrella`, que se
- * para con movimiento reducido). Es el botón de la confirmación: tocarla
+ * Mientras no se ha confirmado, es el CONTORNO de una estrella, en bronce, y
+ * late: una onda sale de ella y se apaga al crecer, cada pocos segundos
+ * (`latido-estrella`, que se para con movimiento reducido). Era un anillo, y un
+ * círculo vacío debajo de «sólo falta vuestra estrella» se leía como un botón de
+ * opción o como algo cargando. Es el botón de la confirmación: tocarla
  * despliega el formulario.
  *
  * Cuando el grupo ha confirmado que viene alguien, se ENCIENDE: la misma
@@ -55,7 +57,7 @@ export function VuestraEstrella({
         </>
       ) : (
         <>
-          {/* La onda: sale del anillo y se apaga al crecer. */}
+          {/* La onda: sale de la estrella y se apaga al crecer. */}
           <circle
             cx={centro}
             cy={centro}
@@ -63,12 +65,11 @@ export function VuestraEstrella({
             className="latido-estrella stroke-acento"
             strokeWidth={RADIO_VUESTRA_ESTRELLA.onda}
           />
-          <circle
-            cx={centro}
-            cy={centro}
-            r={RADIO_VUESTRA_ESTRELLA.anillo}
+          <polygon
+            points={CONTORNO_ESTRELLA}
             className="stroke-acento"
             strokeWidth={RADIO_VUESTRA_ESTRELLA.grosor}
+            strokeLinejoin="round"
           />
         </>
       )}

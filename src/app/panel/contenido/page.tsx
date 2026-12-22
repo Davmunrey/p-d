@@ -3,8 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { BotonEnvio } from "@/components/ui/boton-envio";
-import { EtiquetaEstado } from "@/components/ui/etiqueta-estado";
-import { Cuerpo, Etiqueta, Titulo2, Titulo3 } from "@/components/ui/tipografia";
+import { EtiquetaEstado, type VarianteEtiqueta } from "@/components/ui/etiqueta-estado";
+import { Cuerpo, Etiqueta, Titulo2 } from "@/components/ui/tipografia";
 import { RUTA_ACCESO } from "@/config/constants";
 import { ORIGEN_DE_LA_SECCION, type Donde } from "@/config/contenido-landing";
 import { esAncla, type Seccion } from "@/config/secciones";
@@ -93,10 +93,20 @@ export default async function PaginaContenido({ searchParams }: Parametros) {
   const ordenables = (secciones ?? []).filter((fila) => esAncla(fila.seccion));
 
   return (
-    <div className="grid gap-bloque">
+    <div className="grid gap-elemento">
       <header className="max-w-texto">
         <Titulo2 como="h1">{t("panel.contenido.titulo")}</Titulo2>
         <Cuerpo className="mt-pila">{t("panel.contenido.descripcion")}</Cuerpo>
+        {/* Se cambia algo y se quiere ver: en otra pestaña, sin perder el sitio. */}
+        <a
+          href="/"
+          target="_blank"
+          rel="noopener"
+          className={`${CLASES_DONDE} mt-interno-compacto`}
+        >
+          {t("panel.menu.verLaWeb")}
+          <span className="sr-only"> {t("panel.menu.otraPestana")}</span>
+        </a>
       </header>
 
       {estado ? (
@@ -140,7 +150,7 @@ export default async function PaginaContenido({ searchParams }: Parametros) {
             {t("panel.contenido.errorLeer")}
           </p>
         ) : (
-          <ol aria-labelledby={ID_LISTA} className="grid gap-interno">
+          <ol aria-labelledby={ID_LISTA} className="grid gap-interno-compacto">
             {secciones.map((fila) => (
               <Fila
                 key={fila.seccion}
@@ -180,63 +190,62 @@ function Fila({
     pantalla viene a quitar; por eso la ficha se marca cuando pasa.
   */
   const saleEnLaWeb = fila.visible && fila.llena === true;
-  const encendidaPeroVacia = fila.visible && fila.llena === false;
 
   return (
+    /*
+      UNA FILA POR SECCIÓN: su nombre, si se ve o no —y si no, por qué— en una
+      frase, y debajo lo que se puede hacer. Llevaba dos píldoras que había que
+      cruzar («Encendida» y «Sin escribir, así que no aparece»), y trece
+      tarjetas ocupaban cuatro pantallas y media de móvil.
+    */
     <li
-      className={`grid gap-interno rounded-tarjeta border p-interno lg:grid-cols-[1fr_auto] lg:items-center ${
+      className={`grid gap-x-elemento rounded-tarjeta border px-interno py-interno-compacto lg:grid-cols-[1fr_auto] lg:items-center ${
         saleEnLaWeb ? "border-borde" : "border-borde-fuerte bg-superficie-tenue"
       }`}
     >
-      <div className="grid gap-pila">
-        <div className="flex flex-wrap items-center gap-interno-compacto">
-          <Titulo3 como="h3">{nombre}</Titulo3>
-
-          <EtiquetaEstado variante={fila.visible ? "marca" : "contorno"} tamano="versalita">
-            {fila.visible ? t("panel.contenido.visible") : t("panel.contenido.oculta")}
-          </EtiquetaEstado>
-
-          <Contenido fila={fila} destacado={encendidaPeroVacia} />
-        </div>
-
-        <DondeSeLlena seccion={fila.seccion} />
+      <div className="flex flex-wrap items-center justify-between gap-x-interno">
+        <h3 className="font-titulo text-cuerpo-grande text-tinta">{nombre}</h3>
+        <SeVeONo fila={fila} />
       </div>
 
-      {puedeEditar ? (
-        <div className="flex flex-wrap gap-interno-compacto lg:justify-end">
-          <form action={alternarVisible}>
-            <input type="hidden" name="seccion" value={fila.seccion} />
-            {/* Viaja el valor que se quiere dejar puesto, no el actual. */}
-            <input type="hidden" name="visible" value={fila.visible ? "no" : "si"} />
-            <BotonEnvio jerarquia="terciario">
-              {fila.visible ? t("panel.contenido.ocultar") : t("panel.contenido.mostrar")}
-              <DeQueSeccion nombre={nombre} />
-            </BotonEnvio>
-          </form>
+      <div className="flex flex-wrap items-center gap-x-interno">
+        <DondeSeLlena seccion={fila.seccion} />
+        {puedeEditar ? (
+          <div className="flex grow items-center justify-end gap-interno-compacto">
+            <form action={alternarVisible}>
+              <input type="hidden" name="seccion" value={fila.seccion} />
+              {/* Viaja el valor que se quiere dejar puesto, no el actual. */}
+              <input type="hidden" name="visible" value={fila.visible ? "no" : "si"} />
+              <BotonEnvio jerarquia="terciario">
+                {fila.visible ? t("panel.contenido.ocultar") : t("panel.contenido.mostrar")}
+                <DeQueSeccion nombre={nombre} />
+              </BotonEnvio>
+            </form>
 
-          {/*
+            {/*
             EL BOTÓN NO SE PINTA CUANDO NO LLEVA A NINGÚN SITIO, en vez de
             pintarse desactivado: un botón apagado en el primero de la lista se
             lee como «esto está roto», y la función de la base ya devuelve sin
             hacer nada si alguien lo manda igualmente.
           */}
-          {/*
+            {/*
             Las dos flechas, juntas en su propio grupo: sueltas en la misma fila
             que «Ocultar», en el móvil la ↓ caía sola a la línea de abajo, en
             diagonal con su pareja.
           */}
-          {seOrdena && !(esLaPrimera && esLaUltima) ? (
-            <div className="flex gap-interno-compacto">
-              {!esLaPrimera ? (
-                <Mover seccion={fila.seccion} nombre={nombre} direccion="subir" />
-              ) : null}
-              {!esLaUltima ? (
-                <Mover seccion={fila.seccion} nombre={nombre} direccion="bajar" />
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-      ) : null}
+            {seOrdena && !(esLaPrimera && esLaUltima) ? (
+              <div className="flex gap-interno-compacto">
+                {!esLaPrimera ? (
+                  <Mover seccion={fila.seccion} nombre={nombre} direccion="subir" />
+                ) : null}
+                {!esLaUltima ? (
+                  <Mover seccion={fila.seccion} nombre={nombre} direccion="bajar" />
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
     </li>
   );
 }
@@ -261,7 +270,7 @@ function Mover({
         el que importa —ocultar— no se distinguía. La flecha dice lo mismo, y
         el nombre accesible sigue siendo la frase entera con su sección.
       */}
-      <BotonEnvio jerarquia="secundario">
+      <BotonEnvio jerarquia="terciario" className="min-w-control-compacto">
         <span aria-hidden="true">
           {t(
             direccion === "subir"
@@ -299,42 +308,20 @@ function DeQueSeccion({ nombre }: { nombre: string }) {
   return <span className="sr-only"> {nombre}</span>;
 }
 
-/** Qué tiene dentro la sección: el número, o por qué no hay número. */
-function Contenido({ fila, destacado }: { fila: EstadoDeSeccion; destacado: boolean }) {
-  const origen = ORIGEN_DE_LA_SECCION[fila.seccion];
-
-  if (origen.clase === "sola") {
-    return <Etiqueta>{t("panel.contenido.noNecesita")}</Etiqueta>;
-  }
-
-  if (fila.llena === null) {
-    return <Etiqueta>{t("panel.contenido.sinSaber")}</Etiqueta>;
-  }
-
-  if (origen.clase === "campo") {
-    return fila.llena ? (
-      <Etiqueta>{t("panel.contenido.escrito")}</Etiqueta>
-    ) : (
-      <EtiquetaEstado variante={destacado ? "aviso-marcada" : "aviso"} tamano="versalita">
-        {t("panel.contenido.sinEscribir")}
-      </EtiquetaEstado>
-    );
-  }
-
-  const cuantos = fila.elementos ?? 0;
-
-  if (cuantos === 0) {
-    return (
-      <EtiquetaEstado variante={destacado ? "aviso-marcada" : "aviso"} tamano="versalita">
-        {t("panel.contenido.vacia")}
-      </EtiquetaEstado>
-    );
-  }
+/** Si un invitado la ve, y si no, qué le falta. Una sola frase para los dos interruptores. */
+function SeVeONo({ fila }: { fila: EstadoDeSeccion }) {
+  const [variante, frase]: [VarianteEtiqueta, string] = !fila.visible
+    ? ["contorno", t("panel.contenido.oculta")]
+    : fila.llena === null
+      ? ["contorno", t("panel.contenido.sinSaber")]
+      : fila.llena
+        ? ["exito", t("panel.contenido.visible")]
+        : ["aviso-marcada", t("panel.contenido.vacia")];
 
   return (
-    <Etiqueta>
-      {cuantos === 1 ? t("panel.contenido.uno") : t("panel.contenido.cuantos", { cuantos })}
-    </Etiqueta>
+    <EtiquetaEstado variante={variante} tamano="compacta">
+      {frase}
+    </EtiquetaEstado>
   );
 }
 
@@ -378,4 +365,4 @@ function DondeSeLlena({ seccion }: { seccion: Seccion }) {
 }
 
 const CLASES_DONDE =
-  "inline-flex min-h-control-compacto items-center justify-self-start text-etiqueta uppercase tracking-etiqueta text-tinta-suave underline decoration-borde-fuerte underline-offset-4 transicion-color hover:text-tinta";
+  "inline-flex min-h-control-compacto items-center text-pequeno text-tinta-marca underline decoration-borde-fuerte underline-offset-4 transicion-color hover:decoration-borde-marca";

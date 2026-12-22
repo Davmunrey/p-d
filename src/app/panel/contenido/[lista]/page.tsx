@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { AccionArriba } from "@/components/panel/accion-arriba";
 import { BotonEnvio } from "@/components/ui/boton-envio";
 import { CampoTexto, CampoTextoLargo } from "@/components/ui/campo";
 import { EtiquetaEstado } from "@/components/ui/etiqueta-estado";
@@ -163,10 +164,15 @@ export default async function PaginaLista({ params, searchParams }: Parametros) 
     : "";
 
   return (
-    <div className="grid gap-bloque">
+    <div className="grid gap-elemento">
       <header className="max-w-texto">
         <Titulo2 como="h1">{t(lista.titulo)}</Titulo2>
         <Cuerpo className="mt-pila">{t(lista.descripcion)}</Cuerpo>
+        {puedeEditar && filas.length > 0 ? (
+          <AccionArriba ancla={ANCLA_ALTA} jerarquia="secundario">
+            {t("panel.contenido.listas.comun.anadir")}
+          </AccionArriba>
+        ) : null}
       </header>
 
       <Conmutador clave={clave} lista={lista} variante={variante} />
@@ -213,18 +219,6 @@ export default async function PaginaLista({ params, searchParams }: Parametros) 
         <Etiqueta className="block">{t("panel.contenido.soloLectura")}</Etiqueta>
       ) : null}
 
-      {puedeEditar ? (
-        <Alta
-          clave={clave}
-          lista={lista}
-          variante={variante}
-          campoConFallo={fichaSenalada ? "" : campoConFallo}
-          estado={estado}
-          fotosPorCampo={fotosPorCampo}
-          urlBase={urlBase}
-        />
-      ) : null}
-
       <section>
         <h2 id={ID_LISTA} className="sr-only">
           {t(lista.titulo)}
@@ -246,7 +240,7 @@ export default async function PaginaLista({ params, searchParams }: Parametros) 
             </Etiqueta>
 
             {/* `ol` porque el orden ES el dato: es el que ve un invitado. */}
-            <ol aria-labelledby={ID_LISTA} className="grid gap-interno">
+            <ol aria-labelledby={ID_LISTA} className="grid gap-interno-compacto">
               {filas.map((fila, indice) => (
                 <Ficha
                   key={fila.id}
@@ -269,6 +263,23 @@ export default async function PaginaLista({ params, searchParams }: Parametros) 
           </>
         )}
       </section>
+
+      {/*
+        PRIMERO LO QUE HAY, Y EL ALTA AL FINAL, como en el resto del panel. Iba
+        delante, y para corregir un plan había que pasar por encima de un
+        formulario vacío de una pantalla entera.
+      */}
+      {puedeEditar ? (
+        <Alta
+          clave={clave}
+          lista={lista}
+          variante={variante}
+          campoConFallo={fichaSenalada ? "" : campoConFallo}
+          estado={estado}
+          fotosPorCampo={fotosPorCampo}
+          urlBase={urlBase}
+        />
+      ) : null}
     </div>
   );
 }
@@ -278,6 +289,9 @@ type FotosPorCampo = Record<string, FotoElegible[]>;
 
 /** El identificador que une la lista con su título. Sólo vive en el documento. */
 const ID_LISTA = "fichas-de-la-lista";
+
+/** El alta, al final: el botón de debajo del título salta aquí. */
+const ANCLA_ALTA = "anadir";
 
 /** La variante pedida, si es una de las suyas; si no, la primera. */
 function varianteElegida(lista: ListaDeContenido, pedida: string): string | undefined {
@@ -365,7 +379,7 @@ function AvisoSeccionApagada({
   );
 }
 
-/** El formulario de alta, siempre a la vista y siempre el primero. */
+/** El formulario de alta, siempre a la vista: al final, y con su botón arriba. */
 function Alta({
   clave,
   lista,
@@ -384,7 +398,10 @@ function Alta({
   urlBase: string | undefined;
 }) {
   return (
-    <section className="rounded-tarjeta border border-borde p-interno">
+    <section
+      id={ANCLA_ALTA}
+      className="scroll-mt-elemento rounded-tarjeta border border-borde p-interno"
+    >
       <Titulo3 como="h2">{t("panel.contenido.listas.comun.anadirTitulo")}</Titulo3>
 
       <form action={crearFicha} className="mt-elemento grid gap-elemento">
@@ -698,8 +715,8 @@ function Ficha({
       }`}
     >
       <div className="flex flex-wrap items-center gap-interno-compacto">
-        <Titulo3 como="h3">{titulo}</Titulo3>
-        <EtiquetaEstado variante={fila.publicado ? "marca" : "contorno"} tamano="versalita">
+        <h3 className="font-titulo text-cuerpo-grande text-tinta">{titulo}</h3>
+        <EtiquetaEstado variante={fila.publicado ? "exito" : "contorno"} tamano="compacta">
           {fila.publicado
             ? t(
                 seccionApagada
@@ -741,49 +758,52 @@ function Ficha({
             está a la vista al llegar — sin una línea de JavaScript y sin que
             haya que acordarse de cuál de las dieciocho se estaba editando.
           */}
-          <details open={conFallo} className="border-t border-borde pt-interno">
-            {/*
+          <div className="flex flex-wrap items-start justify-between gap-x-interno">
+            <details open={conFallo} className="open:basis-full">
+              {/*
               Subrayado y en minúscula, como «Corregir datos» en invitados o el
               guion del día: en versalita gris era igual que los rótulos de los
               campos que tiene debajo y no se leía como algo que se pulsa.
             */}
-            <summary className="inline-flex min-h-control-compacto cursor-pointer items-center text-pequeno text-tinta-suave underline decoration-borde-fuerte underline-offset-4 transicion-color hover:text-tinta hover:decoration-borde-marca">
-              {t("panel.contenido.listas.comun.editarFicha")}
-              <DeQueFicha nombre={nombre} />
-            </summary>
-
-            <form action={guardarFicha} className="mt-elemento grid gap-elemento">
-              {ocultos}
-              {lista.campos.map((campo) => (
-                <Campo
-                  key={campo.columna}
-                  campo={campo}
-                  valor={fila.valores[campo.columna] ?? ""}
-                  error={senalada ? mensajeDeFallo(campo, campoConFallo, estado) : undefined}
-                  fotos={fotosPorCampo[campo.columna] ?? []}
-                  urlBase={urlBase}
-                />
-              ))}
-              <BotonEnvio className="justify-self-start">
-                {t("panel.contenido.listas.comun.guardar")}
+              <summary className="inline-flex min-h-control-compacto cursor-pointer items-center text-pequeno text-tinta-suave underline decoration-borde-fuerte underline-offset-4 transicion-color hover:text-tinta hover:decoration-borde-marca">
+                {t("panel.contenido.listas.comun.editarFicha")}
                 <DeQueFicha nombre={nombre} />
-              </BotonEnvio>
-            </form>
-          </details>
+              </summary>
+
+              <form action={guardarFicha} className="mt-elemento grid gap-elemento">
+                {ocultos}
+                {lista.campos.map((campo) => (
+                  <Campo
+                    key={campo.columna}
+                    campo={campo}
+                    valor={fila.valores[campo.columna] ?? ""}
+                    error={senalada ? mensajeDeFallo(campo, campoConFallo, estado) : undefined}
+                    fotos={fotosPorCampo[campo.columna] ?? []}
+                    urlBase={urlBase}
+                  />
+                ))}
+                <BotonEnvio className="justify-self-start">
+                  {t("panel.contenido.listas.comun.guardar")}
+                  <DeQueFicha nombre={nombre} />
+                </BotonEnvio>
+              </form>
+            </details>
+            {confirmando ? null : (
+              <Botones
+                clave={clave}
+                variante={variante}
+                fila={fila}
+                nombre={nombre}
+                esLaPrimera={esLaPrimera}
+                esLaUltima={esLaUltima}
+                ocultos={ocultos}
+              />
+            )}
+          </div>
 
           {confirmando ? (
             <Confirmacion clave={clave} variante={variante} fila={fila} nombre={nombre} />
-          ) : (
-            <Botones
-              clave={clave}
-              variante={variante}
-              fila={fila}
-              nombre={nombre}
-              esLaPrimera={esLaPrimera}
-              esLaUltima={esLaUltima}
-              ocultos={ocultos}
-            />
-          )}
+          ) : null}
         </>
       ) : null}
     </li>
@@ -904,9 +924,21 @@ function Mover({
       {variante ? <input type="hidden" name="variante" value={variante} /> : null}
       <input type="hidden" name="ficha" value={fila.id} />
       <input type="hidden" name="direccion" value={direccion} />
-      <BotonEnvio jerarquia="terciario">
-        {t(direccion === "subir" ? "panel.contenido.subirOrden" : "panel.contenido.bajarOrden")}
-        <DeQueFicha nombre={nombre} />
+      {/* La flecha a la vista y la frase para el lector, como en las secciones. */}
+      <BotonEnvio jerarquia="terciario" className="min-w-control-compacto">
+        <span aria-hidden="true">
+          {t(
+            direccion === "subir"
+              ? "panel.contenido.flechaSubir"
+              : "panel.contenido.flechaBajar",
+          )}
+        </span>
+        <span className="sr-only">
+          {t(
+            direccion === "subir" ? "panel.contenido.subirOrden" : "panel.contenido.bajarOrden",
+          )}
+          <DeQueFicha nombre={nombre} />
+        </span>
       </BotonEnvio>
     </form>
   );

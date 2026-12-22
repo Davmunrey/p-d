@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import type { ReactNode } from "react";
 
+import { Desplegable } from "@/components/panel/desplegable";
 import { BotonEnlace } from "@/components/ui/boton";
 import { BotonEnvio } from "@/components/ui/boton-envio";
 import { CampoSeleccion, CampoTexto, CampoTextoLargo } from "@/components/ui/campo";
@@ -122,6 +123,9 @@ function enlaceAlPlano(mesa: Mesa): string {
 }
 
 const listaDeNombres = new Intl.ListFormat(IDIOMA, { type: "conjunction" });
+
+/** El menú de casi todos: no se dice, y así el que se dice se ve. */
+const MENU_CORRIENTE = "estandar";
 
 /** Los estados que vuelven a una mesa con algo que decir de sus datos. */
 export const ESTADOS_DE_SUS_DATOS = new Set([
@@ -296,108 +300,142 @@ export function SinSentar({
           {vacio}
         </p>
       ) : (
-        <ul className="mt-elemento grid gap-elemento">
-          {grupos.map((grupo) => (
-            <li
-              key={grupo.id}
-              className="@container rounded-campo border border-borde px-interno py-interno-compacto"
-            >
-              {/*
-                UNA FILA POR GRUPO Y OTRA POR PERSONA, con el desplegable al
-                lado del nombre. Antes cada persona llevaba encima su rótulo
-                «Mesa de …» y debajo un desplegable a todo lo ancho: con
-                noventa invitados la pantalla medía treinta mil píxeles. El
-                rótulo sigue ahí para el lector de pantalla; a la vista ya lo
-                dice el nombre que tiene al lado.
-              */}
-              <div className={FILA_GRUPO}>
-                <div className="flex flex-wrap items-baseline gap-x-interno gap-y-linea">
-                  <span className="text-cuerpo text-tinta">{grupo.nombre}</span>
-                  <Rotulo className="text-tinta-suave">
-                    {grupo.personas.length === 1
-                      ? t("panel.mesas.grupoPersonasUna")
-                      : t("panel.mesas.grupoPersonas", { cuantas: grupo.personas.length })}
-                  </Rotulo>
-                </div>
-
+        <ul className="mt-elemento grid gap-interno-compacto">
+          {grupos.map((grupo) => {
+            const seMueven = seMuevenDe(grupo.id);
+            /*
+              QUIEN VA SOLO SE SIENTA SOLO: con una persona y nadie más de los
+              suyos en otra mesa, «sentar al grupo» y «sentarla» son lo mismo.
+            */
+            const vaSola = grupo.personas.length === 1 && seMueven.length === 0;
+            return (
+              <li
+                key={grupo.id}
+                className="@container rounded-campo border border-borde px-interno py-interno-compacto"
+              >
                 {/*
-                SENTAR AL GRUPO ENTERO ES EL BOTÓN QUE DE VERDAD SE USA, y por
-                eso va el primero y con el desplegable propio. Colocar a una
-                familia de cinco de uno en uno son cinco viajes en los que es
-                facilísimo dejarse a la abuela en otra mesa.
+                UNA FILA POR INVITACIÓN: quiénes son y una mesa para todos. Llegan
+                juntos y se sientan juntos, así que ése es el camino corto; las
+                filas de cada persona, con su propio desplegable, hacían la
+                pantalla de veinticinco pantallas de móvil. Separarlos sigue
+                ahí, plegado: es lo que se hace de vez en cuando.
               */}
-                {puedeEditar && mesas.length > 0 ? (
-                  <div className="@container print:hidden">
-                    <form
-                      action={sentarGrupo}
-                      className="grid items-center gap-interno-compacto formulario-en-linea:grid-cols-[minmax(0,1fr)_auto]"
-                    >
-                      <input type="hidden" name="grupo_id" value={grupo.id} />
-                      <input type="hidden" name="ancla" value={id} />
-                      <SelectorDeMesa
-                        etiqueta={t("panel.mesas.campoMesaGrupo", { grupo: grupo.nombre })}
+                <div className={FILA_GRUPO}>
+                  <div>
+                    <span className="text-cuerpo text-tinta">{grupo.nombre}</span>
+                    <span className="block text-pequeno text-tinta-suave">
+                      {listaDeNombres.format(grupo.personas.map(quienEs))}
+                    </span>
+                  </div>
+                  {puedeEditar && mesas.length > 0 ? (
+                    vaSola ? (
+                      <SentarPersona
+                        persona={grupo.personas[0]}
+                        ancla={id}
                         mesas={mesas}
                         sentadosPorMesa={sentadosPorMesa}
                       />
-                      <BotonEnvio jerarquia="secundario">
-                        {t("panel.mesas.sentarGrupo")}
-                      </BotonEnvio>
-                    </form>
-                  </div>
-                ) : null}
-              </div>
-
-              {puedeEditar && seMuevenDe(grupo.id).length > 0 ? (
-                <p className="mt-pila text-pequeno text-tinta-suave print:hidden">
-                  {t("panel.mesas.tambienSeMueven", {
-                    quienes: listaDeNombres.format(seMuevenDe(grupo.id)),
-                  })}
-                </p>
-              ) : null}
-
-              <ul className="mt-interno-compacto grid">
-                {grupo.personas.map((persona) => (
-                  <li
-                    key={persona.id}
-                    className={`${FILA_REPARTO} border-t border-borde-tenue py-interno-compacto`}
-                  >
-                    <div className="flex flex-wrap items-baseline gap-interno-compacto">
-                      <span className="text-pequeno text-tinta">{persona.nombreCompleto}</span>
-                      <span className="text-pequeno text-tinta-suave">
-                        {nombreDelMenu(persona.tipoMenu)}
-                      </span>
-                      {persona.esNino ? (
-                        <span className="text-pequeno text-tinta-suave">
-                          {t("panel.mesas.esNino")}
-                        </span>
-                      ) : null}
-                    </div>
-
-                    {puedeEditar && mesas.length > 0 ? (
+                    ) : (
                       <form
-                        action={sentarInvitado}
+                        action={sentarGrupo}
                         className="flex items-center gap-interno-compacto print:hidden"
                       >
-                        <input type="hidden" name="invitado_id" value={persona.id} />
+                        <input type="hidden" name="grupo_id" value={grupo.id} />
                         <input type="hidden" name="ancla" value={id} />
                         <SelectorDeMesa
-                          etiqueta={t("panel.mesas.campoMesaDe", {
-                            quien: persona.nombreCompleto,
-                          })}
+                          etiqueta={t("panel.mesas.campoMesaGrupo", { grupo: grupo.nombre })}
                           mesas={mesas}
                           sentadosPorMesa={sentadosPorMesa}
                         />
-                        <BotonEnvio jerarquia="terciario">{t("panel.mesas.sentar")}</BotonEnvio>
+                        <BotonEnvio jerarquia="secundario" className="shrink-0">
+                          {t("panel.mesas.sentarGrupo")}
+                        </BotonEnvio>
                       </form>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
+                    )
+                  ) : null}
+                </div>
+
+                {puedeEditar && seMueven.length > 0 ? (
+                  <p className="mt-pila text-pequeno text-tinta-suave print:hidden">
+                    {t("panel.mesas.tambienSeMueven", {
+                      quienes: listaDeNombres.format(seMueven),
+                    })}
+                  </p>
+                ) : null}
+
+                {puedeEditar && mesas.length > 0 && !vaSola ? (
+                  <Desplegable
+                    titulo={
+                      <span className="text-pequeno">{t("panel.mesas.sentarPorSeparado")}</span>
+                    }
+                    className="print:hidden"
+                  >
+                    <ul className="grid">
+                      {grupo.personas.map((persona) => (
+                        <li
+                          key={persona.id}
+                          className={`${FILA_REPARTO} border-t border-borde-tenue py-interno-compacto`}
+                        >
+                          <span className="text-pequeno text-tinta">{quienEs(persona)}</span>
+                          <SentarPersona
+                            persona={persona}
+                            ancla={id}
+                            mesas={mesas}
+                            sentadosPorMesa={sentadosPorMesa}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </Desplegable>
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>
+  );
+}
+
+/** «Noa (niño, vegetariano)»: el nombre, y al lado sólo lo que se sale de lo normal. */
+function quienEs(persona: Comensal): string {
+  const detalles = [
+    persona.esNino ? t("panel.mesas.esNino") : null,
+    persona.tipoMenu !== MENU_CORRIENTE ? nombreDelMenu(persona.tipoMenu) : null,
+  ].filter(Boolean);
+  return detalles.length > 0
+    ? `${persona.nombreCompleto} (${detalles.join(", ").toLocaleLowerCase(IDIOMA)})`
+    : persona.nombreCompleto;
+}
+
+function SentarPersona({
+  persona,
+  ancla,
+  mesas,
+  sentadosPorMesa,
+}: {
+  persona: Comensal;
+  /** La bolsa a la que se vuelve. */
+  ancla: string;
+  mesas: Mesa[];
+  sentadosPorMesa: Map<string, Comensal[]>;
+}) {
+  return (
+    <form
+      action={sentarInvitado}
+      className="flex items-center gap-interno-compacto print:hidden"
+    >
+      <input type="hidden" name="invitado_id" value={persona.id} />
+      <input type="hidden" name="ancla" value={ancla} />
+      <SelectorDeMesa
+        etiqueta={t("panel.mesas.campoMesaDe", { quien: persona.nombreCompleto })}
+        mesas={mesas}
+        sentadosPorMesa={sentadosPorMesa}
+      />
+      <BotonEnvio jerarquia="secundario" className="shrink-0">
+        {t("panel.mesas.sentar")}
+      </BotonEnvio>
+    </form>
   );
 }
 
@@ -460,7 +498,7 @@ function SelectorDeMesa({
 const FILA_REPARTO =
   "grid gap-interno-compacto reparto-en-linea:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] reparto-en-linea:items-center";
 
-/** La del grupo pide más: su botón es «Sentar al grupo entero». */
+/** La del grupo: los nombres a la izquierda y la mesa de todos a la derecha. */
 const FILA_GRUPO =
   "grid gap-interno-compacto grupo-en-linea:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] grupo-en-linea:items-center";
 

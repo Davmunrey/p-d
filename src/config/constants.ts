@@ -263,11 +263,14 @@ export const TAMANO_TESELA = 256;
 export const ZOOM_MAPA_FINAL = 15;
 
 /**
- * Cuántas teselas se ponen a cada lado de la del sitio. Con tres columnas y
- * dos filas a cada lado, el plano cubre un monitor ancho sin huecos; en un
- * móvil las de los lados ni se piden, porque quedan fuera y cargan perezosas.
+ * CUÁNTAS TESELAS SE PINTAN A CADA LADO DE LA DEL SITIO. En escritorio el sitio
+ * va al 68 % del ancho —a su izquierda está la tarjeta—, así que por ese lado
+ * hace falta más del doble de mapa. Con tres a cada lado, a 1440 px el plano se
+ * cortaba en seco a sesenta píxeles del borde, y en un monitor grande dejaba
+ * fuera un tercio de la pantalla. Éstas llegan de borde a borde hasta 2560 px.
+ * Son perezosas: las que no se ven no se piden.
  */
-export const TESELAS_ALREDEDOR = { columnas: 3, filas: 2 } as const;
+export const TESELAS_ALREDEDOR = { izquierda: 7, derecha: 4, filas: 2 } as const;
 
 /**
  * El enlace universal de Google Maps que abre «cómo llegar» fuera de la

@@ -602,6 +602,52 @@ test.describe("El plano de mesas y el reparto", () => {
   });
 
   /**
+   * SENTARLOS POR SEPARADO SIGUE AHÍ, plegado, y buscar deja sólo a la familia
+   * que se busca, aunque se escriba el nombre de una persona y sin acentos.
+   */
+  test("se busca a una familia y se sienta a uno de los suyos aparte", async ({ page }) => {
+    const sello = Date.now();
+    const mesaId = await crearMesa(`${MARCA} Aparte ${sello}`, 8);
+    const nombreGrupo = `${MARCA} Únicos ${sello}`;
+    const grupoId = await crearGrupo(nombreGrupo, 2, true);
+    await crearGrupo(`${MARCA} Otros ${sello}`, 2, true);
+    const [persona] = await conBase(
+      (sql) => sql<{ id: string; nombre_completo: string }[]>`
+        select id, nombre_completo from public.invitados where grupo_id = ${grupoId} limit 1
+      `,
+    );
+
+    await entrar(page);
+    await page.goto(RUTA_MESAS);
+    await page.getByLabel(copy.panel.mesas.buscar).fill(`unicos ${sello}`);
+    await page.getByRole("button", { name: copy.panel.invitados.buscar }).click();
+    const bolsa = seccion(page, copy.panel.mesas.sinMesaTitulo);
+    await expect(bolsa).toContainText(nombreGrupo);
+    await expect(bolsa).not.toContainText(`Otros ${sello}`);
+
+    await bolsa.getByText(copy.panel.mesas.sentarPorSeparado).click();
+    await bolsa
+      .getByLabel(
+        conValores(copy.panel.mesas.campoMesaDe, { quien: persona.nombre_completo }),
+        { exact: true },
+      )
+      .selectOption(mesaId);
+    await enviar(
+      page,
+      bolsa
+        .locator("li li")
+        .filter({ hasText: persona.nombre_completo })
+        .getByRole("button", { name: copy.panel.mesas.sentar, exact: true }),
+    );
+    await esperarEstado(page, "sentado");
+    expect(await cuantosSentados(mesaId)).toBe(1);
+
+    // CASO DE ERROR · quien no existe no deja la pantalla en blanco: se dice.
+    await page.goto(`${RUTA_MESAS}?buscar=nadie-se-llama-asi`);
+    await expect(page.getByText(copy.panel.mesas.nadieAsi).first()).toBeVisible();
+  });
+
+  /**
    * CASO DE ERROR · Pasarse de la capacidad se impide, y se explica con cifras.
    *
    * Es el test que justifica el módulo. La base no lo impide —a propósito— así
@@ -764,16 +810,13 @@ test.describe("El plano de mesas y el reparto", () => {
     const suelto = seccion(page, copy.panel.mesas.sinMesaTitulo)
       .locator("li")
       .filter({ hasText: nombreSuelto });
-    await suelto
-      .getByLabel(conValores(copy.panel.mesas.campoMesaGrupo, { grupo: nombreSuelto }), {
-        exact: true,
-      })
-      .selectOption(mesaId);
+    // Va solo: su fila sienta a la persona, sin rodeo por el grupo.
+    await suelto.locator('select[name="mesa_id"]').selectOption(mesaId);
     await enviar(
       page,
-      suelto.getByRole("button", { name: copy.panel.mesas.sentarGrupo, exact: true }),
+      suelto.getByRole("button", { name: copy.panel.mesas.sentar, exact: true }),
     );
-    await esperarEstado(page, "grupo-sentado");
+    await esperarEstado(page, "sentado");
 
     expect(await cuantosSentados(mesaId), "la pareja sigue apuntada y el suelto entra").toBe(3);
     // El desplegable de la bolsa ya la da por llena, sin ir a mirarla.
@@ -785,14 +828,11 @@ test.describe("El plano de mesas y el reparto", () => {
     const tarde = seccion(page, copy.panel.mesas.sinMesaTitulo)
       .locator("li")
       .filter({ hasText: nombreTarde });
-    await tarde
-      .getByLabel(conValores(copy.panel.mesas.campoMesaGrupo, { grupo: nombreTarde }), {
-        exact: true,
-      })
-      .selectOption(mesaId);
+    // Va solo: su fila sienta a la persona, sin rodeo por el grupo.
+    await tarde.locator('select[name="mesa_id"]').selectOption(mesaId);
     await enviar(
       page,
-      tarde.getByRole("button", { name: copy.panel.mesas.sentarGrupo, exact: true }),
+      tarde.getByRole("button", { name: copy.panel.mesas.sentar, exact: true }),
     );
     await esperarEstado(page, "sin-sitio");
 

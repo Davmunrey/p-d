@@ -50,8 +50,7 @@ export const dynamic = "force-dynamic";
 
 const formatoFecha = new Intl.DateTimeFormat(IDIOMA, {
   day: "numeric",
-  month: "long",
-  year: "numeric",
+  month: "short",
   timeZone: ZONA_HORARIA,
 });
 

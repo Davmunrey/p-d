@@ -153,3 +153,15 @@ export function diaEnLaBoda(instante: Date): string {
   );
   return `${partes.year}-${partes.month}-${partes.day}`;
 }
+
+const formatoHora = new Intl.DateTimeFormat(IDIOMA, {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: ZONA_HORARIA,
+});
+
+/** «18:00», en la hora de la boda y no en la del servidor ni en la de quien mira. */
+export function horaDeLaBoda(fecha: Date): string {
+  return formatoHora.format(fecha);
+}
