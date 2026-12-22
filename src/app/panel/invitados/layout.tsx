@@ -5,7 +5,7 @@ import { accesoActual } from "@/lib/sesion";
 
 /**
  * Las pestañas de Invitados encima de cada una de sus pantallas. Un lector no
- * importa —la base no le deja—, así que esa pestaña no se le enseña.
+ * manda ni importa —la base no le deja—, así que esas pestañas no se le enseñan.
  */
 export default async function LayoutInvitados({ children }: { children: ReactNode }) {
   const acceso = await accesoActual();
@@ -13,7 +13,7 @@ export default async function LayoutInvitados({ children }: { children: ReactNod
     <>
       <PestanasModulo
         modulo="invitados"
-        ocultas={acceso?.rol === "lector" ? ["importar"] : []}
+        ocultas={acceso?.rol === "lector" ? ["mandar", "importar"] : []}
       />
       {children}
     </>

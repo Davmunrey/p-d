@@ -499,6 +499,7 @@
   --desenfoque-cabecera: var(--blur-3);
   --umbral-cabecera: var(--size-umbral-cabecera);
   --grosor-barra-lectura: var(--border-width-2);
+  --grosor-progreso: var(--space-linea);
   --grosor-marca-activa: var(--border-width-2);
 
   /* --- Movimiento semántico ------------------------------------------ */

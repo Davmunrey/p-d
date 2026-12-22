@@ -13,6 +13,7 @@ import {
   RUTA_GUION_DIA,
   RUTA_IMPORTAR,
   RUTA_INVITADOS,
+  RUTA_MANDAR,
   RUTA_MEDIOS,
   RUTA_MESAS,
   RUTA_MESAS_PLANO,
@@ -59,7 +60,7 @@ import { CLAVES_LISTA } from "./contenido-landing";
  */
 
 /** Los grupos del menú, en su orden. Su rótulo es `panel.grupos.<clave>`. */
-export const GRUPOS_DE_MODULOS = ["quienViene", "preparativos", "web", "dia"] as const;
+export const GRUPOS_DE_MODULOS = ["quienViene", "web", "preparativos", "dia"] as const;
 
 export type ClaveGrupo = (typeof GRUPOS_DE_MODULOS)[number];
 
@@ -109,15 +110,16 @@ export function modulosDe(lugar: LugarEnElMenu) {
  * LO QUE VA FIJO EN LA BARRA DEL MÓVIL. Cinco huecos caben a 390 px con su
  * icono y su rótulo enteros; trece no cabían ni desplazándose, que es como
  * estaba: había que arrastrar la tira para buscar cada destino. Estos cuatro
- * son lo que se mira con el móvil en la mano —cómo va todo, quién ha
- * confirmado, qué falta y el propio día— y el quinto hueco es «Más», con el
- * menú entero agrupado.
+ * son lo que de verdad se usa —qué toca, los invitados, las mesas y la web— y el
+ * quinto hueco es «Más», con el menú entero agrupado. Tareas y el día de la boda
+ * ocupaban dos huecos sin haberse abierto nunca, mientras Mesas, que se toca
+ * cada semana, estaba escondida.
  */
 export const MODULOS_EN_LA_BARRA = [
   "resumen",
   "invitados",
-  "tareas",
-  "dia",
+  "mesas",
+  "contenido",
 ] as const satisfies readonly ClaveModulo[];
 
 /* -------------------------------------------------------------------------- */
@@ -145,6 +147,7 @@ export interface Pestana {
 export const PESTANAS = {
   invitados: [
     { clave: "invitaciones", ruta: RUTA_INVITADOS, rotulo: "panel.pestanas.invitaciones" },
+    { clave: "mandar", ruta: RUTA_MANDAR, rotulo: "panel.pestanas.mandar" },
     { clave: "sinContestar", ruta: RUTA_PENDIENTES, rotulo: "panel.pestanas.sinContestar" },
     { clave: "importar", ruta: RUTA_IMPORTAR, rotulo: "panel.pestanas.importar" },
   ],

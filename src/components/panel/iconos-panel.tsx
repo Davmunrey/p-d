@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
  */
 
 export type ClaveIcono =
-  "resumen" | "invitados" | "tareas" | "dia" | "mas" | "externo" | "cerrar";
+  "resumen" | "invitados" | "mesas" | "web" | "mas" | "ir" | "externo" | "cerrar";
 
 const TRAZOS: Record<ClaveIcono, ReactNode> = {
   // Una casa: la portada del panel, desde donde se llega a todo.
@@ -27,23 +27,24 @@ const TRAZOS: Record<ClaveIcono, ReactNode> = {
       <path d="M17 14.4a5 5 0 0 1 3.5 5.1" />
     </>
   ),
-  // Una lista con sus marcas.
-  tareas: (
+  // Una mesa redonda con sus cuatro sillas.
+  mesas: (
     <>
-      <path d="M10 6.5h10M10 12h10M10 17.5h10" />
-      <path d="m3.5 6.5 1.5 1.5 2.5-3M3.5 12l1.5 1.5 2.5-3M3.5 17.5 5 19l2.5-3" />
+      <circle cx="12" cy="12" r="4.5" />
+      <path d="M10 3.5h4M10 20.5h4M3.5 10v4M20.5 10v4" />
     </>
   ),
-  // Dos anillos.
-  dia: (
+  // Una ventana del navegador.
+  web: (
     <>
-      <circle cx="9" cy="13.5" r="5" />
-      <circle cx="15" cy="13.5" r="5" />
-      <path d="m10.5 5 1.5-2 1.5 2-1.5 1.5z" />
+      <rect x="3.5" y="5" width="17" height="14" rx="1.5" />
+      <path d="M3.5 9.5h17M6.5 7.25h.01M9 7.25h.01" />
     </>
   ),
   // Tres líneas: el menú entero.
   mas: <path d="M4 7h16M4 12h16M4 17h16" />,
+  // Una flecha a la derecha: lleva a hacerlo.
+  ir: <path d="M5 12h14M13 6l6 6-6 6" />,
   // Sale de la caja: se abre en otra pestaña.
   externo: (
     <>

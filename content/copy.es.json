@@ -457,8 +457,8 @@
     "barra": {
       "resumen": "Resumen",
       "invitados": "Invitados",
-      "tareas": "Tareas",
-      "dia": "El día",
+      "mesas": "Mesas",
+      "contenido": "La web",
       "mas": "Más"
     },
     "menu": {
@@ -470,6 +470,7 @@
     "pestanas": {
       "de": "Secciones de {modulo}",
       "invitaciones": "Invitaciones",
+      "mandar": "Mandar",
       "sinContestar": "Sin contestar",
       "importar": "Importar",
       "porSentar": "Por sentar",
@@ -499,7 +500,6 @@
     },
     "resumen": {
       "titulo": "Resumen",
-      "descripcion": "Cómo va la boda, de un vistazo. Los números salen de las respuestas de los invitados y se actualizan solos.",
       "faltan": "Faltan {dias} días",
       "faltaUno": "Falta 1 día",
       "esHoy": "Es hoy",
@@ -537,7 +537,6 @@
       "vaCostando": "Va costando",
       "pagado": "Pagado",
       "quedaPorPagar": "Queda por pagar",
-      "sinPresupuesto": "Todavía no hay presupuesto. En cuanto apuntéis la primera categoría, aquí saldrá lo que va costando y lo que queda por pagar.",
       "importesSinLeer": "No hemos podido leer la moneda de la boda, así que aquí no salen los importes. En el presupuesto están todos.",
       "bloqueProximo": "Lo que se os echa encima",
       "proximosPagos": "Próximos pagos",
@@ -545,7 +544,17 @@
       "tareasSemana": "Tareas de esta semana",
       "sinTareas": "Nada vence en los próximos {dias} días.",
       "verTareas": "Ver todas las tareas",
-      "yMas": "Y {cuantos} más."
+      "yMas": "Y {cuantos} más.",
+      "pasos": {
+        "titulo": "Qué toca ahora",
+        "mandar": "Mandar {cuantas} invitaciones",
+        "mandarUna": "Mandar una invitación",
+        "recordar": "Recordárselo a {cuantas} que no han contestado",
+        "recordarUna": "Recordárselo a una que no ha contestado",
+        "sentar": "Sentar a {cuantas} personas que vienen",
+        "sentarUna": "Sentar a una persona que viene",
+        "nada": "Nada pendiente con los invitados: todas mandadas, contestadas y sentadas."
+      }
     },
     "cuenta": {
       "titulo": "Mi cuenta",
@@ -641,10 +650,10 @@
     },
     "invitados": {
       "titulo": "Invitados",
-      "descripcion": "Cada invitación es un grupo —una familia, una pareja, una cuadrilla— con su propio enlace. Desde ese enlace confirman todos los del grupo a la vez, tocando la estrella del final de la web, y proponen canciones. Lo que os digan por otro lado, lo apuntáis aquí.",
+      "descripcion": "Cada invitación es un grupo con su propio enlace, y con él confirman todos a la vez. Lo que os digan de palabra, lo apuntáis aquí.",
       "accionNueva": "Nueva invitación",
       "buscar": "Buscar",
-      "buscarAyuda": "Por nombre del grupo o de una persona.",
+      "buscarAyuda": "Buscar por invitación o por persona",
       "filtrarEstado": "Estado",
       "todos": "Todos",
       "sinResultados": "Ningún grupo coincide con la búsqueda.",
@@ -693,7 +702,6 @@
       "enlaceEmitido": "Enlace nuevo emitido. El anterior ya no vale.",
       "enlaceNunca": "Sin emitir",
       "listaMandadaEn": "Mandada el {fecha}",
-      "listaSinMandar": "Sin mandar todavía",
       "enlaceEmitidoEn": "Emitido el {fecha}",
       "volver": "← Volver a invitados",
       "personasTitulo": "Quién va en esta invitación",
@@ -770,7 +778,18 @@
       "repartirNunca": "Todavía no se ha mandado.",
       "repartirRecordadaEn": "Último recordatorio: {fecha}.",
       "repartirSoloConEnlace": "Para mandar la invitación hace falta un enlace en claro, y sólo se enseña en el momento de emitirlo. Emitid uno nuevo y se manda desde aquí mismo.",
-      "repartirYaMandada": "La familia ya tiene un enlace que funciona. Emitir uno nuevo lo anula: hacedlo sólo si lo han perdido o se ha filtrado."
+      "repartirYaMandada": "La familia ya tiene un enlace que funciona. Emitir uno nuevo lo anula: hacedlo sólo si lo han perdido o se ha filtrado.",
+      "filtrarYOrdenar": "Filtrar y ordenar",
+      "estados": {
+        "sinMandar": "Sin mandar",
+        "esperando": "Esperando",
+        "viene": "Viene",
+        "vienenTodos": "Vienen todos",
+        "vienenAlgunos": "Vienen {confirmados} de {personas}",
+        "noViene": "No viene",
+        "noVienen": "No vienen",
+        "vacia": "Sin nadie dentro"
+      }
     },
     "playlist": {
       "playlistTitulo": "Playlist",
@@ -989,12 +1008,40 @@
       "plantillaRecordatorio": "¡Hola! Que se nos echa encima la boda y nos falta vuestra respuesta. ¿Podéis confirmar en el enlace que os mandamos? Está al final de la web: tocad la estrella. Mil gracias.",
       "esperandoTitulo": "Esperando respuesta ({cuantas})",
       "sinMandarTitulo": "Sin mandar todavía ({cuantas})",
-      "sinEnlaceAviso": "A estas todavía no se les ha mandado la invitación: primero se les manda desde su ficha, con su enlace.",
+      "sinEnlaceAviso": "A estas todavía no se les ha mandado la invitación. Se mandan de una en una, con su enlace.",
       "plazoCerradoTitulo": "El plazo ya se ha cerrado",
       "plazoCerradoAviso": "A estas alturas un recordatorio hace pensar que todavía se llega a tiempo, y el número ya se le ha dado al catering. A quien falte, se le llama.",
       "avisoRecordado": "Recordatorio anotado. Se ha abierto WhatsApp con el mensaje.",
       "errorYaContesto": "Esa invitación ha contestado mientras mirabais la lista, así que no se le ha mandado nada.",
-      "errorPlazo": "El plazo se ha cerrado: a estas alturas se llama, no se recuerda."
+      "errorPlazo": "El plazo se ha cerrado: a estas alturas se llama, no se recuerda.",
+      "irAMandar": "Mandarlas ahora",
+      "cambiarMensaje": "Cambiar el mensaje",
+      "recordar": "Recordar"
+    },
+    "mandar": {
+      "titulo": "Mandar invitaciones",
+      "progreso": "Mandadas {mandadas} de {total}",
+      "faltaUna": "Queda una por mandar.",
+      "faltan": "Quedan {cuantas} por mandar.",
+      "personas": "{cuantas} personas: {nombres}",
+      "persona": "Para {nombres}",
+      "mensaje": "Mensaje",
+      "mensajeAyuda": "Detrás va su enlace, el de esta invitación. Si cambiáis el texto, se queda así para las siguientes.",
+      "plantilla": "¡Nos casamos! Aquí tenéis toda la información de la boda y, al final, la estrella para confirmar:",
+      "yaTeniaEnlace": "A esta invitación ya se le sacó un enlace el {fecha}. Si se lo pasasteis por otro lado, dejará de valer al mandar este.",
+      "enviar": "Mandar por WhatsApp",
+      "enviando": "Abriendo WhatsApp…",
+      "saltar": "Dejarla para luego",
+      "mandada": "«{grupo}» queda como mandada.",
+      "deshacer": "No la he mandado",
+      "devuelta": "«{grupo}» vuelve a la lista de las que faltan.",
+      "verTodas": "Ver las que faltan ({cuantas})",
+      "vaciasTitulo": "Sin nadie dentro ({cuantas})",
+      "vaciasAyuda": "A estas no se les puede mandar nada hasta que tengan al menos una persona.",
+      "todasTitulo": "Están todas mandadas",
+      "todasTexto": "Ahora toca esperar. Quien no conteste sale en la lista de sin contestar, y desde ahí se le recuerda.",
+      "ningunaTexto": "Todavía no hay invitaciones. Creadlas en la lista y aparecerán aquí para mandarlas.",
+      "yaMandada": "Esa invitación ya estaba mandada, así que no se ha cambiado su enlace."
     },
     "proveedores": {
       "titulo": "Proveedores",

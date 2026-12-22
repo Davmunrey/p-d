@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+
+import { IconoPanel } from "@/components/panel/iconos-panel";
 import { AvisoDesvios } from "@/components/panel/aviso-desvios";
 import { EnlaceSuave } from "@/components/ui/enlace-suave";
 import { EtiquetaEstado } from "@/components/ui/etiqueta-estado";
@@ -8,6 +11,8 @@ import {
   IDIOMA,
   LIMITE_PROXIMOS_PORTADA,
   RUTA_INVITADOS,
+  RUTA_MANDAR,
+  RUTA_MESAS,
   RUTA_PAGOS,
   RUTA_PENDIENTES,
   RUTA_PRESUPUESTO,
@@ -17,6 +22,7 @@ import {
 } from "@/config/constants";
 import { obtenerMonedaBoda } from "@/lib/bbdd/ajustes";
 import { obtenerConfiguracion } from "@/lib/bbdd/landing";
+import { obtenerPorHacer, type PorHacerDeLaBoda } from "@/lib/bbdd/por-hacer";
 import { obtenerPagos, type Pago } from "@/lib/bbdd/pagos";
 import {
   desviosDe,
@@ -79,19 +85,21 @@ function diasHasta(fecha: Date): number {
 }
 
 export default async function PaginaResumen() {
-  const [configuracion, resumen, presupuesto, moneda, pagos, tareas] = await Promise.all([
-    /*
+  const [configuracion, resumen, porHacer, presupuesto, moneda, pagos, tareas] =
+    await Promise.all([
+      /*
       «NO SE PUDO LEER» NO ES «NO HAY». La fecha es obligatoria en la base, así
       que un `null` aquí sólo podía ser una lectura fallida, y la portada decía
       «Sin fecha todavía» de una boda que la tiene.
     */
-    obtenerConfiguracion().catch(() => SIN_LEER),
-    obtenerResumen(),
-    obtenerResumenPresupuesto(),
-    obtenerMonedaBoda(),
-    obtenerPagos(),
-    obtenerTareas(),
-  ]);
+      obtenerConfiguracion().catch(() => SIN_LEER),
+      obtenerResumen(),
+      obtenerPorHacer(),
+      obtenerResumenPresupuesto(),
+      obtenerMonedaBoda(),
+      obtenerPagos(),
+      obtenerTareas(),
+    ]);
 
   const desvios = desviosDe(presupuesto);
   const euros = moneda ? formateadorDeImporte(moneda) : null;
@@ -105,8 +113,7 @@ export default async function PaginaResumen() {
     <div className="grid gap-bloque">
       <header className="max-w-texto">
         <Titulo2 como="h1">{t("panel.resumen.titulo")}</Titulo2>
-        <Cuerpo className="mt-pila">{t("panel.resumen.descripcion")}</Cuerpo>
-        <p className="mt-pila font-titulo text-titulo-3 text-tinta-marca">
+        <p className="mt-interno-compacto font-titulo text-titulo-3 text-tinta-marca">
           {configuracion === SIN_LEER
             ? t("panel.resumen.fechaSinLeer")
             : dias === null
@@ -127,13 +134,17 @@ export default async function PaginaResumen() {
         lo único de la pantalla sobre lo que hay que hacer algo, y ponerlo tras
         cuatro bloques de números es enterrarlo.
       */}
+      <PorHacer pasos={pasosDe(porHacer)} hayInvitados={resumen.invitados.personas > 0} />
+
       <AvisoDesvios desvios={desvios} />
 
       {/*
         Y LO QUE VENCE, JUSTO DETRÁS: es lo otro de la portada que pide hacer
         algo. Los números van después.
       */}
-      <Proximo pagos={pagos} tareas={tareas} euros={euros} />
+      {pagos.length + tareas.length > 0 ? (
+        <Proximo pagos={pagos} tareas={tareas} euros={euros} />
+      ) : null}
 
       {resumen.invitados.personas === 0 ? (
         <>
@@ -143,7 +154,6 @@ export default async function PaginaResumen() {
               {t("panel.resumen.irAInvitados")}
             </EnlaceSuave>
           </section>
-          <Presupuesto resumen={presupuesto} euros={euros} />
         </>
       ) : (
         <>
@@ -178,52 +188,133 @@ export default async function PaginaResumen() {
             />
           </Bloque>
 
-          <Presupuesto resumen={presupuesto} euros={euros} />
-
-          <Bloque titulo={t("panel.resumen.bloqueLogistica")}>
-            {/*
+          {/*
+            SIN NADIE CONFIRMADO NO HAY LOGÍSTICA QUE CONTAR: eran cinco ceros
+            y una cocina vacía ocupando una pantalla de móvil.
+          */}
+          {resumen.invitados.confirmados > 0 ? (
+            <>
+              <Bloque titulo={t("panel.resumen.bloqueLogistica")}>
+                {/*
               Adultos y niños se cuentan por `es_nino` y no por el tipo de menú:
               un menor puede llevar menú sin gluten, y contarlo por ahí
               descuadraría tronas, autobús y espacio infantil a la vez.
             */}
-            <Cifra
-              rotulo={t("panel.resumen.adultos")}
-              valor={resumen.invitados.adultosConfirmados}
-            />
-            <Cifra
-              rotulo={t("panel.resumen.ninos")}
-              valor={resumen.invitados.ninosConfirmados}
-            />
-            {/*
+                <Cifra
+                  rotulo={t("panel.resumen.adultos")}
+                  valor={resumen.invitados.adultosConfirmados}
+                />
+                <Cifra
+                  rotulo={t("panel.resumen.ninos")}
+                  valor={resumen.invitados.ninosConfirmados}
+                />
+                {/*
               IDA Y VUELTA POR SEPARADO: son las dos cifras que pide quien
               alquila el autobús, y no tienen por qué coincidir.
             */}
-            <Cifra rotulo={t("panel.resumen.autobusIda")} valor={resumen.invitados.plazasIda} />
-            <Cifra
-              rotulo={t("panel.resumen.autobusVuelta")}
-              valor={resumen.invitados.plazasVuelta}
-            />
-            {/*
+                <Cifra
+                  rotulo={t("panel.resumen.autobusIda")}
+                  valor={resumen.invitados.plazasIda}
+                />
+                <Cifra
+                  rotulo={t("panel.resumen.autobusVuelta")}
+                  valor={resumen.invitados.plazasVuelta}
+                />
+                {/*
               LA PREBODA CUENTA SÓLO LOS «SÍ». Quien contestó antes de que se
               preguntara, o sin preboda en la web, no suma: no dijo que no,
               no se le preguntó.
             */}
-            <Cifra
-              rotulo={t("panel.resumen.preboda")}
-              valor={resumen.invitados.asistentesPreboda}
-            />
-            {/*
+                <Cifra
+                  rotulo={t("panel.resumen.preboda")}
+                  valor={resumen.invitados.asistentesPreboda}
+                />
+                {/*
               NO HAY CIFRA DE ALOJAMIENTO, a propósito. El RSVP no lo pregunta,
               así que la base guarda `false` para todo el que viene y la cifra
               salía «0» como si fuera una respuesta. Volverá el día que el
               formulario pregunte: un dato que nadie ha dado no se enseña.
             */}
-          </Bloque>
+              </Bloque>
 
-          <Menus menus={resumen.menus} />
+              <Menus menus={resumen.menus} />
+            </>
+          ) : null}
         </>
       )}
+
+      {/*
+        EL DINERO, AL FINAL Y SÓLO SI LO LLEVÁIS AQUÍ. Sin una sola categoría,
+        el bloque no decía nada que no diga ya el menú.
+      */}
+      {presupuesto.length > 0 || !euros ? (
+        <Presupuesto resumen={presupuesto} euros={euros} />
+      ) : null}
     </div>
+  );
+}
+
+interface Paso {
+  clave: string;
+  cuantos: number;
+  frase: string;
+  href: string;
+}
+
+/** Lo que queda por hacer, en el orden en que se hace. Lo que está a cero no sale. */
+function pasosDe(porHacer: PorHacerDeLaBoda): Paso[] {
+  const paso = (
+    clave: "mandar" | "recordar" | "sentar",
+    cuantos: number,
+    href: string,
+  ): Paso => ({
+    clave,
+    cuantos,
+    frase: t(
+      cuantos === 1 ? `panel.resumen.pasos.${clave}Una` : `panel.resumen.pasos.${clave}`,
+      { cuantas: formatoNumero.format(cuantos) },
+    ),
+    href,
+  });
+
+  return [
+    paso("mandar", porHacer.sinMandar, RUTA_MANDAR),
+    paso("recordar", porHacer.sinContestar, RUTA_PENDIENTES),
+    paso("sentar", porHacer.sinMesa, RUTA_MESAS),
+  ].filter(({ cuantos }) => cuantos > 0);
+}
+
+/**
+ * QUÉ TOCA AHORA. El resumen empezaba por catorce cifras, casi todas a cero, y
+ * para saber qué hacer había que deducirlo de ellas. Aquí va dicho: tres frases
+ * como mucho, cada una con su botón, en el orden en que se hacen las cosas
+ * —mandar, recordar, sentar—. Lo que ya está hecho desaparece.
+ */
+function PorHacer({ pasos, hayInvitados }: { pasos: Paso[]; hayInvitados: boolean }) {
+  if (!hayInvitados) return null;
+
+  return (
+    <section>
+      <Titulo3 como="h2">{t("panel.resumen.pasos.titulo")}</Titulo3>
+      {pasos.length === 0 ? (
+        <Cuerpo className="mt-pila">{t("panel.resumen.pasos.nada")}</Cuerpo>
+      ) : (
+        <ul className="mt-pila grid gap-interno-compacto">
+          {pasos.map((paso) => (
+            <li key={paso.clave}>
+              <Link
+                href={paso.href}
+                prefetch={false}
+                className="flex min-h-control-grande items-center justify-between gap-interno rounded-tarjeta border border-borde-marca bg-superficie-tenue px-interno py-interno-compacto text-cuerpo text-tinta pulsable hover:border-marca"
+              >
+                <span>{paso.frase}</span>
+                <IconoPanel icono="ir" className="size-icono shrink-0 text-tinta-marca" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -386,18 +477,6 @@ function Presupuesto({
       <section>
         <Titulo3 como="h2">{t("panel.resumen.bloquePresupuesto")}</Titulo3>
         <Cuerpo className="mt-pila max-w-texto">{t("panel.resumen.importesSinLeer")}</Cuerpo>
-        <EnlaceSuave href={RUTA_PRESUPUESTO} className="mt-pila">
-          {t("panel.resumen.desvios.verPresupuesto")}
-        </EnlaceSuave>
-      </section>
-    );
-  }
-
-  if (resumen.length === 0) {
-    return (
-      <section>
-        <Titulo3 como="h2">{t("panel.resumen.bloquePresupuesto")}</Titulo3>
-        <Cuerpo className="mt-pila max-w-texto">{t("panel.resumen.sinPresupuesto")}</Cuerpo>
         <EnlaceSuave href={RUTA_PRESUPUESTO} className="mt-pila">
           {t("panel.resumen.desvios.verPresupuesto")}
         </EnlaceSuave>

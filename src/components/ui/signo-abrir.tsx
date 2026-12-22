@@ -7,6 +7,7 @@
 const GIRO_AL_ABRIR = {
   regalos: "group-open/regalos:rotate-45",
   acompanante: "group-open/acompanante:rotate-45",
+  panel: "group-open/panel:rotate-45",
 } as const;
 
 /** El «+» de un desplegable, que se vuelve «×» al abrirse. Decoración. */

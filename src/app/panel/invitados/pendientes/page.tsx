@@ -4,8 +4,16 @@ import { redirect } from "next/navigation";
 
 import { EnlaceSuave } from "@/components/ui/enlace-suave";
 import { BotonEnvio } from "@/components/ui/boton-envio";
+import { CampoTextoLargo } from "@/components/ui/campo";
 import { Cuerpo, Etiqueta, Titulo2, Titulo3 } from "@/components/ui/tipografia";
-import { IDIOMA, RUTA_ACCESO, RUTA_INVITADOS, ZONA_HORARIA } from "@/config/constants";
+import { Desplegable } from "@/components/panel/desplegable";
+import {
+  IDIOMA,
+  RUTA_ACCESO,
+  RUTA_INVITADOS,
+  RUTA_MANDAR,
+  ZONA_HORARIA,
+} from "@/config/constants";
 import { obtenerConfiguracion } from "@/lib/bbdd/landing";
 import { obtenerPendientes, type GrupoPendiente } from "@/lib/bbdd/invitados";
 import { t } from "@/lib/copy";
@@ -73,7 +81,7 @@ function NombreDelGrupo({ grupo }: { grupo: GrupoPendiente }) {
   return (
     <Link
       href={`${RUTA_INVITADOS}/${grupo.id}`}
-      className="inline-flex min-h-control-compacto items-center font-titulo text-titulo-3 text-tinta transicion-color hover:text-tinta-marca"
+      className="inline-flex min-h-control-compacto items-center font-titulo text-cuerpo-grande text-tinta transicion-color hover:text-tinta-marca"
     >
       {grupo.nombre}
     </Link>
@@ -152,43 +160,49 @@ export default async function PaginaPendientes({ searchParams }: Parametros) {
           <Titulo3 como="h2">
             {t("panel.pendientes.esperandoTitulo", { cuantas: esperando.length })}
           </Titulo3>
-          <ul className="mt-elemento grid gap-interno">
-            {esperando.map((grupo) => (
-              <li
-                key={grupo.id}
-                className="grid gap-interno rounded-tarjeta border border-borde p-interno"
-              >
-                <div>
-                  <NombreDelGrupo grupo={grupo} />
-                  <span className="mt-linea block text-pequeno text-tinta-suave">
-                    {datosDelGrupo(grupo)}
-                  </span>
-                </div>
-
-                {puedeEditar && !plazoCerrado ? (
-                  <form action={recordarPorWhatsApp} className="grid gap-interno-compacto">
-                    <input type="hidden" name="grupo_id" value={grupo.id} />
-                    <label htmlFor={`mensaje-${grupo.id}`} className="sr-only">
-                      {t("panel.pendientes.mensaje")}
-                    </label>
-                    <textarea
-                      id={`mensaje-${grupo.id}`}
-                      name="mensaje"
-                      rows={2}
-                      required
-                      defaultValue={t("panel.pendientes.plantillaRecordatorio")}
-                      className="w-full rounded-campo border border-borde bg-superficie p-interno text-pequeno text-tinta"
-                    />
-                    <div>
-                      <BotonEnvio jerarquia="secundario">
-                        {t("panel.pendientes.recordarBoton")}
-                      </BotonEnvio>
-                    </div>
-                  </form>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+          {/*
+            UN SOLO FORMULARIO Y UN SOLO MENSAJE: el texto es el mismo para
+            todos y casi siempre vale el de siempre. Repetido en cada tarjeta
+            hacía la lista de ocho pantallas. Cada botón dice de quién es.
+          */}
+          <form action={recordarPorWhatsApp} className="mt-pila">
+            {puedeEditar && !plazoCerrado ? (
+              <Desplegable titulo={t("panel.pendientes.cambiarMensaje")}>
+                <CampoTextoLargo
+                  etiqueta={t("panel.pendientes.mensaje")}
+                  name="mensaje"
+                  rows={4}
+                  defaultValue={t("panel.pendientes.plantillaRecordatorio")}
+                />
+              </Desplegable>
+            ) : null}
+            <ul className="divide-y divide-borde border-y border-borde">
+              {esperando.map((grupo) => (
+                <li
+                  key={grupo.id}
+                  className="flex items-center justify-between gap-interno py-interno-compacto"
+                >
+                  <div>
+                    <NombreDelGrupo grupo={grupo} />
+                    <span className="block text-pequeno text-tinta-suave">
+                      {datosDelGrupo(grupo)}
+                    </span>
+                  </div>
+                  {puedeEditar && !plazoCerrado ? (
+                    <BotonEnvio
+                      jerarquia="secundario"
+                      name="grupo_id"
+                      value={grupo.id}
+                      aria-label={`${t("panel.pendientes.recordarBoton")}: ${grupo.nombre}`}
+                      className="shrink-0"
+                    >
+                      {t("panel.pendientes.recordar")}
+                    </BotonEnvio>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </form>
         </section>
       ) : null}
 
@@ -205,7 +219,10 @@ export default async function PaginaPendientes({ searchParams }: Parametros) {
           </Titulo3>
           {!plazoCerrado ? (
             <Cuerpo className="mt-pila max-w-texto text-pequeno text-tinta-suave">
-              {t("panel.pendientes.sinEnlaceAviso")}
+              {t("panel.pendientes.sinEnlaceAviso")}{" "}
+              {puedeEditar ? (
+                <EnlaceSuave href={RUTA_MANDAR}>{t("panel.pendientes.irAMandar")}</EnlaceSuave>
+              ) : null}
             </Cuerpo>
           ) : null}
           <ul className="mt-elemento divide-y divide-borde border-y border-borde">

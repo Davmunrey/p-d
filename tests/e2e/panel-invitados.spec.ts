@@ -167,10 +167,7 @@ test.describe("Invitaciones", () => {
     */
     await page.goto(`${RUTA_INVITADOS}?buscar=${encodeURIComponent(nombreGrupo)}`);
     await expect(page.getByRole("link", { name: nombreGrupo })).toContainText(
-      copy.panel.invitados.resumenEstado
-        .replace("{confirmados}", "1")
-        .replace("{rechazados}", "0")
-        .replace("{pendientes}", "0"),
+      copy.panel.invitados.estados.viene,
     );
   });
 

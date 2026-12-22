@@ -64,8 +64,8 @@ export interface SesionDelPanel {
 const ICONO_DE: Record<(typeof MODULOS_EN_LA_BARRA)[number], ClaveIcono> = {
   resumen: "resumen",
   invitados: "invitados",
-  tareas: "tareas",
-  dia: "dia",
+  mesas: "mesas",
+  contenido: "web",
 };
 
 /** Los destinos fijos de la barra, con su ruta: sólo los que estén entregados. */

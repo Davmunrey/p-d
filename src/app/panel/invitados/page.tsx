@@ -3,8 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AccionArriba } from "@/components/panel/accion-arriba";
+import { Desplegable } from "@/components/panel/desplegable";
 import { BotonEnvio } from "@/components/ui/boton-envio";
 import { CampoSeleccion, CampoTexto } from "@/components/ui/campo";
+import { EtiquetaEstado, type VarianteEtiqueta } from "@/components/ui/etiqueta-estado";
 import { Cuerpo, Etiqueta, Titulo2, Titulo3 } from "@/components/ui/tipografia";
 import {
   IDIOMA,
@@ -14,7 +16,7 @@ import {
   RUTA_INVITADOS,
   ZONA_HORARIA,
 } from "@/config/constants";
-import { obtenerGrupos } from "@/lib/bbdd/invitados";
+import { obtenerGrupos, type GrupoInvitacion } from "@/lib/bbdd/invitados";
 import { filtrarGrupos, leerFiltros, ordenarGrupos } from "@/lib/filtro-invitados";
 import { t, type ClaveCopy } from "@/lib/copy";
 import { accesoActual } from "@/lib/sesion";
@@ -89,6 +91,11 @@ export default async function PaginaInvitados({ searchParams }: Parametros) {
   const grupos = await obtenerGrupos();
   const puedeEditar = acceso.rol !== "lector";
 
+  const hayFiltro =
+    filtros.estado !== "todos" ||
+    filtros.lado !== "todos" ||
+    filtros.acompanantes !== "todas" ||
+    filtros.orden !== "nombre";
   const visibles = ordenarGrupos(filtrarGrupos(grupos, filtros), filtros.orden);
 
   return (
@@ -113,73 +120,68 @@ export default async function PaginaInvitados({ searchParams }: Parametros) {
 
       {/* Filtro por GET: queda en la URL y funciona sin JavaScript. */}
       {/*
-        LA AYUDA DEL BUSCADOR VA DEBAJO DE LA FILA, no del campo: colgada del
-        campo lo subía por encima del desplegable y del botón, y la fila salía
-        torcida. Sigue unida al campo por `aria-describedby`. Hasta escritorio,
-        donde no hay fila, los desplegables y el botón bajan tras ella para que
-        quede pegada al buscador; y van de dos en dos, que cinco campos uno
-        debajo de otro empujaban la lista una pantalla entera.
+        BUSCAR ES LO DE CADA DÍA; FILTRAR Y ORDENAR, DE VEZ EN CUANDO. Los cinco
+        campos a la vez empujaban la lista una pantalla entera. Plegados siguen
+        en el mismo formulario, y si hay un filtro puesto salen abiertos: una
+        lista recortada sin decir por qué parece que falta gente.
       */}
-      <form
-        method="get"
-        className="mt-bloque grid grid-cols-2 items-end gap-interno lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_auto]"
-      >
-        <CampoTexto
-          etiqueta={t("panel.invitados.buscar")}
-          aria-describedby="ayuda-buscar-invitados"
-          className="col-span-2 lg:col-span-1"
-          name="buscar"
-          type="search"
-          defaultValue={busqueda}
-        />
-        <CampoSeleccion
-          etiqueta={t("panel.invitados.filtrarEstado")}
-          className="max-lg:order-1"
-          name="estado_filtro"
-          defaultValue={filtros.estado}
+      <form method="get" className="mt-elemento">
+        <div className="flex items-end gap-interno-compacto">
+          <CampoTexto
+            etiqueta={t("panel.invitados.buscarAyuda")}
+            className="min-w-0 flex-1"
+            name="buscar"
+            type="search"
+            defaultValue={busqueda}
+          />
+          <BotonEnvio jerarquia="secundario">{t("panel.invitados.buscar")}</BotonEnvio>
+        </div>
+        <Desplegable
+          titulo={t("panel.invitados.filtrarYOrdenar")}
+          abierto={hayFiltro}
+          className="mt-interno-compacto"
         >
-          <option value="todos">{t("panel.invitados.todos")}</option>
-          <option value="sin-contestar">{t("panel.invitados.sinContestar")}</option>
-          <option value="contestado">{t("panel.invitados.contestado")}</option>
-        </CampoSeleccion>
-        <CampoSeleccion
-          etiqueta={t("panel.invitados.lado")}
-          className="max-lg:order-1"
-          name="lado_filtro"
-          defaultValue={filtros.lado}
-        >
-          <option value="todos">{t("panel.invitados.todos")}</option>
-          <option value="novia">{t("panel.invitados.lados.novia")}</option>
-          <option value="novio">{t("panel.invitados.lados.novio")}</option>
-          <option value="ambos">{t("panel.invitados.lados.ambos")}</option>
-        </CampoSeleccion>
-        <CampoSeleccion
-          etiqueta={t("panel.invitados.filtrarAcompanantes")}
-          className="max-lg:order-1"
-          name="acompanantes"
-          defaultValue={filtros.acompanantes}
-        >
-          <option value="todas">{t("panel.invitados.acompanantesTodas")}</option>
-          <option value="con">{t("panel.invitados.acompanantesCon")}</option>
-          <option value="sin">{t("panel.invitados.acompanantesSin")}</option>
-        </CampoSeleccion>
-        <CampoSeleccion
-          etiqueta={t("panel.invitados.ordenar")}
-          className="max-lg:order-1"
-          name="orden"
-          defaultValue={filtros.orden}
-        >
-          <option value="nombre">{t("panel.invitados.ordenes.nombre")}</option>
-          <option value="sin-contestar">{t("panel.invitados.ordenes.sinContestar")}</option>
-          <option value="personas">{t("panel.invitados.ordenes.personas")}</option>
-          <option value="envio">{t("panel.invitados.ordenes.envio")}</option>
-        </CampoSeleccion>
-        <BotonEnvio jerarquia="secundario" className="col-span-2 max-lg:order-1 lg:col-span-1">
-          {t("panel.invitados.buscar")}
-        </BotonEnvio>
-        <p id="ayuda-buscar-invitados" className="col-span-full text-pequeno text-tinta-suave">
-          {t("panel.invitados.buscarAyuda")}
-        </p>
+          <div className="grid grid-cols-2 gap-interno lg:grid-cols-4">
+            <CampoSeleccion
+              etiqueta={t("panel.invitados.filtrarEstado")}
+              name="estado_filtro"
+              defaultValue={filtros.estado}
+            >
+              <option value="todos">{t("panel.invitados.todos")}</option>
+              <option value="sin-contestar">{t("panel.invitados.sinContestar")}</option>
+              <option value="contestado">{t("panel.invitados.contestado")}</option>
+            </CampoSeleccion>
+            <CampoSeleccion
+              etiqueta={t("panel.invitados.lado")}
+              name="lado_filtro"
+              defaultValue={filtros.lado}
+            >
+              <option value="todos">{t("panel.invitados.todos")}</option>
+              <option value="novia">{t("panel.invitados.lados.novia")}</option>
+              <option value="novio">{t("panel.invitados.lados.novio")}</option>
+              <option value="ambos">{t("panel.invitados.lados.ambos")}</option>
+            </CampoSeleccion>
+            <CampoSeleccion
+              etiqueta={t("panel.invitados.filtrarAcompanantes")}
+              name="acompanantes"
+              defaultValue={filtros.acompanantes}
+            >
+              <option value="todas">{t("panel.invitados.acompanantesTodas")}</option>
+              <option value="con">{t("panel.invitados.acompanantesCon")}</option>
+              <option value="sin">{t("panel.invitados.acompanantesSin")}</option>
+            </CampoSeleccion>
+            <CampoSeleccion
+              etiqueta={t("panel.invitados.ordenar")}
+              name="orden"
+              defaultValue={filtros.orden}
+            >
+              <option value="nombre">{t("panel.invitados.ordenes.nombre")}</option>
+              <option value="sin-contestar">{t("panel.invitados.ordenes.sinContestar")}</option>
+              <option value="personas">{t("panel.invitados.ordenes.personas")}</option>
+              <option value="envio">{t("panel.invitados.ordenes.envio")}</option>
+            </CampoSeleccion>
+          </div>
+        </Desplegable>
       </form>
 
       {grupos.length === 0 ? (
@@ -191,43 +193,31 @@ export default async function PaginaInvitados({ searchParams }: Parametros) {
           {visibles.map((grupo) => (
             <li key={grupo.id}>
               {/*
-                UNA FILA POR INVITACIÓN, no una tarjeta. El nombre iba a tamaño
-                de título y cada invitación ocupaba cien píxeles: la lista de
-                una boda mediana no cabía en cuatro pantallas.
+                UNA FILA POR INVITACIÓN, CON SU ESTADO EN UNA PALABRA. «0 sí · 0
+                no · 3 sin contestar» había que descifrarlo cincuenta y cinco
+                veces; «Sin mandar» o «Vienen 2 de 3» se ve sin leer.
               */}
               <Link
                 href={`${RUTA_INVITADOS}/${grupo.id}`}
-                className="grid gap-linea rounded-tarjeta border border-borde px-interno py-interno-compacto transicion-color hover:border-borde-marca hover:bg-superficie-tenue sm:grid-cols-[1fr_auto] sm:items-center"
+                prefetch={false}
+                className="flex items-center justify-between gap-interno rounded-tarjeta border border-borde px-interno py-interno-compacto transicion-color hover:border-borde-marca hover:bg-superficie-tenue"
               >
-                <div>
-                  <span className="font-titulo text-cuerpo-grande text-tinta">
+                <span className="min-w-0">
+                  <span className="block font-titulo text-cuerpo-grande text-tinta">
                     {grupo.nombre}
                   </span>
-                  <span className="mt-linea block text-pequeno text-tinta-suave">
+                  <span className="block text-pequeno text-tinta-suave">
                     {grupo.personas === 1
                       ? t("panel.invitados.personasUna")
                       : t("panel.invitados.personasCuenta", { personas: grupo.personas })}
-                    {/*
-                      LO QUE SE MIRA ES SI SE HA MANDADO, no si hay enlace:
-                      «emitido el 3» no dice si la familia lo tiene. Y con el
-                      orden «sin enviar primero», es lo que explica la lista.
-                    */}
                     {grupo.invitacionEnviadaEn
                       ? ` · ${t("panel.invitados.listaMandadaEn", {
                           fecha: formatoFecha.format(grupo.invitacionEnviadaEn),
                         })}`
-                      : grupo.tokenEmitidoEn
-                        ? ` · ${t("panel.invitados.listaSinMandar")}`
-                        : ` · ${t("panel.invitados.enlaceNunca")}`}
+                      : null}
                   </span>
-                </div>
-                <span className="text-pequeno text-tinta-suave tabular-nums">
-                  {t("panel.invitados.resumenEstado", {
-                    confirmados: grupo.confirmados,
-                    rechazados: grupo.rechazados,
-                    pendientes: grupo.pendientes,
-                  })}
                 </span>
+                <EstadoDeLaInvitacion grupo={grupo} />
               </Link>
             </li>
           ))}
@@ -247,9 +237,10 @@ export default async function PaginaInvitados({ searchParams }: Parametros) {
         puede llevársela.
       */}
       {visibles.length > 0 ? (
-        <section className="mt-bloque border-t border-borde pt-bloque">
-          <Titulo3 como="h2">{t("panel.invitados.exportarTitulo")}</Titulo3>
-          <Cuerpo className="mt-pila max-w-texto">{t("panel.invitados.exportarAyuda")}</Cuerpo>
+        <Desplegable titulo={t("panel.invitados.exportarTitulo")} className="mt-elemento">
+          <Cuerpo className="max-w-texto text-pequeno">
+            {t("panel.invitados.exportarAyuda")}
+          </Cuerpo>
 
           <form method="get" action={`${RUTA_INVITADOS}/exportar`} className="mt-elemento">
             <input type="hidden" name="buscar" value={busqueda} />
@@ -285,7 +276,7 @@ export default async function PaginaInvitados({ searchParams }: Parametros) {
               {t("panel.invitados.exportar")}
             </BotonEnvio>
           </form>
-        </section>
+        </Desplegable>
       ) : null}
 
       {puedeEditar ? (
@@ -331,5 +322,38 @@ export default async function PaginaInvitados({ searchParams }: Parametros) {
         <Etiqueta className="mt-bloque">{t("panel.invitados.errorSinPermiso")}</Etiqueta>
       )}
     </>
+  );
+}
+
+/** Cómo va esa invitación, en una o dos palabras: lo que se busca al mirar la lista. */
+function EstadoDeLaInvitacion({ grupo }: { grupo: GrupoInvitacion }) {
+  const { personas, confirmados, rechazados, pendientes, invitacionEnviadaEn } = grupo;
+
+  const [variante, frase]: [VarianteEtiqueta, string] =
+    personas === 0
+      ? ["aviso", t("panel.invitados.estados.vacia")]
+      : confirmados + rechazados === 0
+        ? invitacionEnviadaEn
+          ? ["neutra", t("panel.invitados.estados.esperando")]
+          : ["contorno", t("panel.invitados.estados.sinMandar")]
+        : confirmados === 0 && pendientes === 0
+          ? [
+              "contorno",
+              t(`panel.invitados.estados.${personas === 1 ? "noViene" : "noVienen"}`),
+            ]
+          : confirmados === personas
+            ? [
+                "exito",
+                t(`panel.invitados.estados.${personas === 1 ? "viene" : "vienenTodos"}`),
+              ]
+            : [
+                pendientes > 0 ? "neutra" : "exito",
+                t("panel.invitados.estados.vienenAlgunos", { confirmados, personas }),
+              ];
+
+  return (
+    <EtiquetaEstado variante={variante} tamano="compacta" className="shrink-0">
+      {frase}
+    </EtiquetaEstado>
   );
 }

@@ -580,6 +580,22 @@ export const MAXIMO_FILAS_IMPORTACION = 500;
 /** La lista de quien no ha contestado. La escriben el panel y su test. */
 export const RUTA_PENDIENTES = "/panel/invitados/pendientes";
 
+/**
+ * LA COLA DE ENVÍO: las invitaciones que faltan por mandar, de una en una.
+ * `RUTA_MANDAR_ENVIAR` es la que emite el enlace y lleva a WhatsApp.
+ */
+export const RUTA_MANDAR = "/panel/invitados/mandar";
+export const RUTA_MANDAR_ENVIAR = "/panel/invitados/mandar/enviar";
+
+/**
+ * El mensaje que acompaña al enlace se retoca una vez y vale para todas: se
+ * recuerda en una cookie del panel, en este navegador. El tope es del campo y
+ * de la cookie, que no puede pasar de cuatro mil bytes.
+ */
+export const COOKIE_MENSAJE_INVITACION = "mensaje-invitacion";
+export const LIMITE_MENSAJE_INVITACION = 600;
+export const DIAS_RECUERDO_MENSAJE = 180;
+
 /** El alta de invitados desde una hoja de cálculo (BODA-53). */
 export const RUTA_IMPORTAR = "/panel/invitados/importar";
 

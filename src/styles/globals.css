@@ -813,6 +813,34 @@
   }
 }
 
+/*
+  LA BARRA DE «MANDADAS 12 DE 55». Un `<progress>` de verdad —lo lee el lector
+  de pantalla— con los colores de la marca: cada motor pinta el suyo por su
+  lado, así que el relleno se dice dos veces.
+*/
+@utility progreso-panel {
+  display: block;
+  width: 100%;
+  height: var(--grosor-progreso);
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-etiqueta);
+  background-color: var(--color-superficie-hundida);
+
+  &::-webkit-progress-bar {
+    background-color: transparent;
+  }
+
+  &::-webkit-progress-value {
+    background-color: var(--color-marca);
+  }
+
+  &::-moz-progress-bar {
+    background-color: var(--color-marca);
+  }
+}
+
 /** La misma razón, para la navegación fija del panel. */
 @utility capa-lateral {
   z-index: var(--capa-pegajosa);

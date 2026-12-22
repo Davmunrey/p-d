@@ -21,9 +21,11 @@ const presupuesto = vi.fn();
 const moneda = vi.fn();
 const pagos = vi.fn();
 const tareas = vi.fn();
+const porHacer = vi.fn();
 
 vi.mock("@/lib/bbdd/landing", () => ({ obtenerConfiguracion: () => configuracion() }));
 vi.mock("@/lib/bbdd/resumen", () => ({ obtenerResumen: () => resumen() }));
+vi.mock("@/lib/bbdd/por-hacer", () => ({ obtenerPorHacer: () => porHacer() }));
 vi.mock("@/lib/bbdd/presupuesto", async () => {
   const real = await vi.importActual<typeof import("@/lib/desvios")>("@/lib/desvios");
   return {
@@ -67,6 +69,7 @@ describe("el resumen del panel", () => {
     moneda.mockResolvedValue("EUR");
     pagos.mockResolvedValue([]);
     tareas.mockResolvedValue([]);
+    porHacer.mockResolvedValue({ sinMandar: 0, sinContestar: 0, sinMesa: 0 });
   });
 
   it("con fecha e invitados enseña la cuenta atrás y las cifras", async () => {
@@ -141,14 +144,49 @@ describe("el resumen del panel", () => {
     );
   });
 
-  it("sin presupuesto, pagos ni tareas, cada bloque lo explica en vez de enseñar ceros", async () => {
+  /**
+   * LO QUE NO SE USA NO OCUPA. Sin presupuesto, pagos ni tareas la portada
+   * eran tres bloques diciendo «todavía no hay» antes de llegar a lo que sí.
+   */
+  it("sin presupuesto, pagos ni tareas, esos bloques no salen", async () => {
     const html = await pintar();
-    expect(html).toContain(copy.panel.resumen.sinPresupuesto);
+    expect(html).not.toContain(copy.panel.resumen.bloquePresupuesto);
+    expect(html).not.toContain(copy.panel.resumen.bloqueProximo);
+  });
+
+  it("con una tarea y ningún pago, el bloque sale y dice que no hay pagos", async () => {
+    tareas.mockResolvedValue([
+      { id: "t", titulo: "Lejana", estado: "pendiente", fechaLimite: null, diasParaVencer: 90 },
+    ]);
+    const html = await pintar();
     expect(html).toContain(copy.panel.resumen.sinPagos);
     expect(html).toContain(
       copy.panel.resumen.sinTareas.replace("{dias}", String(DIAS_VENCE_PRONTO)),
     );
-    expect(html).not.toContain(copy.panel.resumen.quedaPorPagar);
+  });
+
+  it("dice qué toca ahora, en singular y en plural, y calla lo que está a cero", async () => {
+    porHacer.mockResolvedValue({ sinMandar: 54, sinContestar: 0, sinMesa: 1 });
+    const html = await pintar();
+    expect(html).toContain(copy.panel.resumen.pasos.mandar.replace("{cuantas}", "54"));
+    expect(html).toContain(copy.panel.resumen.pasos.sentarUna);
+    expect(html).not.toContain(copy.panel.resumen.pasos.recordar.split("{")[0]);
+    expect(html).not.toContain(copy.panel.resumen.pasos.nada);
+  });
+
+  it("con todo hecho lo dice, en vez de enseñar una lista vacía", async () => {
+    expect(await pintar()).toContain(copy.panel.resumen.pasos.nada);
+  });
+
+  it("sin nadie confirmado no pinta la logística ni la cocina a cero", async () => {
+    resumen.mockResolvedValue({
+      invitados: { ...INVITADOS, confirmados: 0, rechazados: 0, pendientes: 12 },
+      menus: [],
+    });
+    const html = await pintar();
+    expect(html).toContain(copy.panel.resumen.bloqueInvitados);
+    expect(html).not.toContain(copy.panel.resumen.bloqueLogistica);
+    expect(html).not.toContain(copy.panel.resumen.bloqueCocina);
   });
 
   it("con datos, suma el presupuesto, marca lo vencido y cuenta lo que no cabe", async () => {
